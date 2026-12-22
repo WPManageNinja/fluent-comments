@@ -2,6 +2,7 @@
     import { onMount, tick, untrack } from 'svelte';
     import { ajax, errorMessage } from './ajax.js';
     import { commentIdFromHash, watchCommentLinks } from './comment-links.js';
+    import { createCommentList } from './comment-list.js';
     import { getSession, onSession, pageSaysSignedIn } from './session.js';
     import CommentForm from './CommentForm.svelte';
     import CommentList from './CommentList.svelte';
@@ -35,26 +36,36 @@
     // loading state and fetches.
     const first = untrack(() => bootstrap);
 
-    let comments = $state(first?.comments || []);
-    let commentsCount = $state(parseInt(first?.count, 10) || 0);
-    let commentsOpen = $state(!!first?.comments_open);
-    let maxDepth = $state(first?.max_depth || vars.max_depth || 1);
+    // Everything the list's requests change; comment-list.js changes it.
+    const list = $state({
+        comments: first?.comments || [],
+        count: parseInt(first?.count, 10) || 0,
+        open: !!first?.comments_open,
+        maxDepth: first?.max_depth || vars.max_depth || 1,
+        // Comments not in the page load as the reader gets near them.
+        waiting: !!first?.deferred,
+        fetchingFirst: false,
+        loadingMore: false,
+        hasMore: !!first?.has_more,
+        // Where the next load starts, in conversations. Loads differ in how
+        // many conversations they hold (about fifty comments each, replies
+        // counted), so this is the server's word, not a page number. A page
+        // cached before loads worked this way says page and per_page instead.
+        nextOffset: first?.next_offset ?? (first ? (first.page || 1) * (first.per_page || 0) : 0),
+        error: '',
+        // Newest or oldest first. The page is drawn newest first for everybody.
+        order: first?.order === 'oldest' ? 'oldest' : 'newest',
+        sorting: false
+    });
+
+    const requests = createCommentList(
+        list,
+        (query) => ajax('fluent_comment_list', { comment_post_ID: documentId, ...query }, { method: 'GET' }),
+        (error) => errorMessage(error, i18n.generic_error)
+    );
+
     let loading = $state(!first);
-    // Comments not in the page load as the reader gets near them.
-    let waiting = $state(!!first?.deferred);
-    let fetchingFirst = $state(false);
     let rootEl = $state(null);
-    let loadingMore = $state(false);
-    let hasMore = $state(!!first?.has_more);
-    // Where the next load starts, in conversations. Loads differ in how many
-    // conversations they hold (about fifty comments each, replies counted),
-    // so this is the server's word, not a page number. A page cached before
-    // loads worked this way says page and per_page instead.
-    let nextOffset = $state(first?.next_offset ?? (first ? (first.page || 1) * (first.per_page || 0) : 0));
-    let loadError = $state('');
-    // Newest or oldest first. The page is drawn newest first for everybody.
-    let order = $state(first?.order === 'oldest' ? 'oldest' : 'newest');
-    let sorting = $state(false);
     // Once there is more than one conversation to put in order; the same
     // test as Frontend::renderSortBar().
     // Who is signed in, beside the title: only once the session says, since
@@ -77,7 +88,7 @@
         return stop;
     });
 
-    const canSort = $derived(hasMore || comments.filter((comment) => !comment.parent_id).length > 1);
+    const canSort = $derived(list.hasMore || list.comments.filter((comment) => !comment.parent_id).length > 1);
 
     // number_format_i18n() on the server; the page's own language here.
     function formatCount(count) {
@@ -91,78 +102,16 @@
     }
 
     const title = $derived(
-        commentsCount
-            ? (commentsCount === 1 && (titleOneComment || !titleWithComments)
+        list.count
+            ? (list.count === 1 && (titleOneComment || !titleWithComments)
                 ? titleOneComment || i18n.title_one_comment
                 : titleWithComments || i18n.title_with_comments
-            ).replace('{count}', formatCount(commentsCount))
+            ).replace('{count}', formatCount(list.count))
             : (titleNoComments || i18n.title_no_comments)
     );
 
-    /**
-     * The server paginates by offset. Anything prepended since the first
-     * page was drawn - this visitor's own comment, or somebody else's -
-     * shifts that window, so the next page can repeat a comment we already
-     * hold. Two of the same ID in a keyed {#each} corrupts the list rather
-     * than throwing, so merge on ID instead of concatenating.
-     */
-    function mergeComments(existing, incoming) {
-        const seen = new Set(existing.map((comment) => comment.ID));
-
-        return [...existing, ...incoming.filter((comment) => !seen.has(comment.ID))];
-    }
-
-    function applyResponse(response, append) {
-        comments = append ? mergeComments(comments, response.comments) : response.comments;
-        commentsCount = parseInt(response.count, 10) || 0;
-        commentsOpen = !!response.comments_open;
-        hasMore = !!response.has_more;
-        maxDepth = response.max_depth || maxDepth;
-        nextOffset = response.next_offset ?? nextOffset;
-        order = response.order === 'oldest' ? 'oldest' : 'newest';
-    }
-
-    function loadComments(offset = 0, append = false) {
-        return ajax(
-            'fluent_comment_list',
-            { comment_post_ID: documentId, offset, order },
-            { method: 'GET' }
-        )
-            .then((response) => {
-                applyResponse(response, append);
-                loadError = '';
-            })
-            .catch((error) => {
-                loadError = errorMessage(error, i18n.generic_error);
-            });
-    }
-
-    function loadMore() {
-        if (loadingMore) return;
-
-        loadingMore = true;
-        loadComments(nextOffset, true).finally(() => {
-            loadingMore = false;
-        });
-    }
-
-    function sortBy(next) {
-        if (next === order || sorting) return;
-
-        order = next;
-        sorting = true;
-        loadComments(0, false).finally(() => {
-            sorting = false;
-        });
-    }
-
-    function handleNewComment(newComment) {
-        comments = [newComment, ...comments];
-        commentsCount++;
-    }
-
     function increaseCount() {
-        commentsCount++;
+        list.count++;
     }
 
     /**
@@ -189,9 +138,9 @@
 
         await tick();
 
-        while (!document.getElementById(id) && hasMore && !loadError && fetched < MAX_LOADS_FOR_LINK) {
+        while (!document.getElementById(id) && list.hasMore && !list.error && fetched < MAX_LOADS_FOR_LINK) {
             fetched++;
-            await loadComments(nextOffset, true);
+            await requests.load(list.nextOffset, true);
             await tick();
         }
 
@@ -207,14 +156,9 @@
     }
 
     function loadFirst() {
-        if (!waiting || fetchingFirst) return;
+        if (!list.waiting || list.fetchingFirst) return;
 
-        fetchingFirst = true;
-        loadComments(0, false).finally(() => {
-            fetchingFirst = false;
-            waiting = false;
-            revealLinkedComment(true);
-        });
+        requests.loadFirst().then(() => revealLinkedComment(true));
     }
 
     /**
@@ -251,7 +195,7 @@
     function followLink() {
         document.querySelectorAll('.flc_targeted').forEach((el) => el.classList.remove('flc_targeted'));
 
-        if (waiting) {
+        if (list.waiting) {
             loadFirst();
             return;
         }
@@ -272,7 +216,7 @@
                 return;
             }
 
-            loadComments().finally(() => {
+            requests.load().finally(() => {
                 loading = false;
                 revealLinkedComment();
             });
@@ -303,14 +247,14 @@
     {/if}
 
     {#if !loading}
-        {#if loadError}
-            <p class="flc_error">{loadError}</p>
+        {#if list.error}
+            <p class="flc_error">{list.error}</p>
         {/if}
 
-        {#if commentsOpen}
+        {#if list.open}
             <!-- Full width, no photo: who is writing shows beside the title. -->
             <CommentForm
-                oncreated={handleNewComment}
+                oncreated={requests.add}
                 {documentId}
                 anchorId={anchors ? 'respond' : ''}
                 showAvatar={false}
@@ -321,31 +265,31 @@
 
         {#if canSort}
             <div class="flc_sort" role="group" aria-label={i18n.sort_label}>
-                <button type="button" class="flc_sort_option" aria-pressed={order === 'newest' ? 'true' : 'false'} onclick={() => sortBy('newest')}>{i18n.sort_newest}</button>
-                <button type="button" class="flc_sort_option" aria-pressed={order === 'oldest' ? 'true' : 'false'} onclick={() => sortBy('oldest')}>{i18n.sort_oldest}</button>
+                <button type="button" class="flc_sort_option" aria-pressed={list.order === 'newest' ? 'true' : 'false'} onclick={() => requests.sortBy('newest')}>{i18n.sort_newest}</button>
+                <button type="button" class="flc_sort_option" aria-pressed={list.order === 'oldest' ? 'true' : 'false'} onclick={() => requests.sortBy('oldest')}>{i18n.sort_oldest}</button>
             </div>
         {/if}
 
         <CommentList
-            {comments}
+            comments={list.comments}
             {documentId}
-            {maxDepth}
-            {commentsOpen}
+            maxDepth={list.maxDepth}
+            commentsOpen={list.open}
             showAvatar={avatarsEnabled}
-            busy={sorting}
+            busy={list.sorting}
             oncommentcountchanged={increaseCount}
         />
 
-        {#if waiting}
-            <Placeholder count={commentsCount} showAvatar={avatarsEnabled} label={i18n.loading_comments} />
-        {:else if loadingMore}
+        {#if list.waiting}
+            <Placeholder count={list.count} showAvatar={avatarsEnabled} label={i18n.loading_comments} />
+        {:else if list.loadingMore}
             <Placeholder count={3} showAvatar={avatarsEnabled} label={i18n.loading_comments} />
         {/if}
 
-        {#if hasMore}
+        {#if list.hasMore}
             <div class="flc_load_more">
-                <button class="flc_button" disabled={loadingMore} onclick={loadMore}>
-                    {loadingMore ? i18n.loading : i18n.load_more}
+                <button class="flc_button" disabled={list.loadingMore} onclick={requests.loadMore}>
+                    {list.loadingMore ? i18n.loading : i18n.load_more}
                 </button>
             </div>
         {/if}

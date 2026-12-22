@@ -115,12 +115,22 @@ class WP_Post
     public $open = true;
     public $count = 3;
     public $password = '';
+    public $post_content = '';
 
     public function __construct($id, $postType)
     {
         $this->ID = $id;
         $this->post_type = $postType;
     }
+}
+
+/** WordPress's own, as wp-includes/shortcodes.php builds it. */
+function get_shortcode_regex($tagnames = null)
+{
+    $tagregexp = implode('|', array_map('preg_quote', (array)$tagnames));
+
+    return '\\[(\\[?)(' . $tagregexp . ')(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)'
+        . '(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)';
 }
 
 /** Only what pre_render_block hands over: the parent, and its context. */
@@ -301,6 +311,28 @@ check(
     'the FluentComments block or shortcode already drew it: no second copy, and not WordPress\'s comments either',
     renders('core/comments') === '' && Frontend::$drawn === []
 );
+
+// A template can put the Comments block above Post Content. Drawn first,
+// it would be a second section: the owner's block or shortcode in the post
+// is drawn after it, and theirs is where they asked for it.
+reset_site();
+$GLOBALS['posts'][1]->post_content = "<!-- wp:paragraph -->\n<p>Text.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:fluent-comments/comments {\"showTitle\":false} /-->";
+check(
+    'the post puts the FluentComments block in its text: WordPress\'s block gives way to it, even drawn first',
+    renders('core/comments') === '' && Frontend::$drawn === []
+);
+
+reset_site();
+$GLOBALS['posts'][1]->post_content = "<!-- wp:fluent-comments/comments /-->";
+check('the block with no settings too', renders('core/comments') === '');
+
+reset_site();
+$GLOBALS['posts'][1]->post_content = "<p>Talk to us below.</p>\n[fluent_comments]";
+check('and the shortcode', renders('core/comments') === '');
+
+reset_site();
+$GLOBALS['posts'][1]->post_content = "<p>[fluent_comments_count] and fluent-comments/comments in words</p>";
+check('something that only looks like them does not', renders('core/comments') === $ours);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

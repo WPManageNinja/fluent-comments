@@ -301,6 +301,21 @@ class TemplateScanner
     }
 
     /**
+     * Whether a post's own text draws the section: the FluentComments block
+     * or the shortcode in it.
+     *
+     * @param string $content
+     * @return bool
+     */
+    public static function contentPlacesSection($content)
+    {
+        $content = (string)$content;
+
+        return (bool)preg_match('#<!--\s+wp:' . preg_quote(self::BLOCK_NAME, '#') . '(\s|/?-->)#', $content)
+            || self::containsShortcode($content);
+    }
+
+    /**
      * @param string $content
      * @return bool
      */

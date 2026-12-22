@@ -219,7 +219,9 @@ core's section runs (no comment query, no `comment_form` hooks, no
 `comment-reply.js`). Only for the post being viewed; it keeps the block's saved
 wrapper (the theme's spacing) and gives way, drawing nothing, when
 `Frontend::hasRendered()` says the owner's block or shortcode already drew that
-post's section. Templates are never edited. The block and the shortcode are for
+post's section, or the post's text holds one that will
+(`TemplateScanner::contentPlacesSection()`: a template can put the Comments
+block above Post Content). Templates are never edited. The block and the shortcode are for
 putting the section somewhere else; `fluent_comments/is_handling_comments` is
 the opt-out.
 

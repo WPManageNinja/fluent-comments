@@ -264,7 +264,10 @@ class CommentsHandler
             return '';
         }
 
-        if (Frontend::hasRendered($postId)) {
+        // Already drawn by the owner's block or shortcode - or about to be:
+        // a template can put the Comments block above Post Content, and the
+        // one the owner placed is where they want it.
+        if (Frontend::hasRendered($postId) || TemplateScanner::contentPlacesSection((string)$post->post_content)) {
             return '';
         }
 

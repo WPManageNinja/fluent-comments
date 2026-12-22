@@ -106,6 +106,12 @@ namespace {
     use FluentComments\App\Hooks\Handlers\CommentsHandler;
     use FluentComments\App\Services\CommentsRepository;
 
+    // This file again, run without mbstring by the last section below.
+    if (in_array('--without-mbstring', $argv ?? [], true)) {
+        echo json_encode(array_map([CommentsRepository::class, 'monogram'], ['Lena Park', 'élise moreau', 'MAGNUS']));
+        exit(0);
+    }
+
     $passed = 0;
     $failed = 0;
 
@@ -198,6 +204,18 @@ namespace {
     check('outside the section - wp-admin, the admin bar - the silhouette', $elsewhere['default'] === 'mm');
     $other = method_exists($handler, 'initialsElsewhere') ? $handler->initialsElsewhere(['default' => 'identicon'], 1) : [];
     check('another default is untouched', ($other['default'] ?? null) === 'identicon');
+
+    echo "\nOn a server without the mbstring extension\n";
+
+    // WordPress does not require it. Without it, the first comment an
+    // Initials site drew stopped with a fatal error.
+    $without = json_decode((string)shell_exec(
+        escapeshellarg(PHP_BINARY) . ' -d disable_functions=mb_strtoupper,mb_strtolower '
+        . escapeshellarg(__FILE__) . ' --without-mbstring 2>&1'
+    ), true);
+    check('the initials are still drawn', is_array($without) && $without[0]['text'] === 'LP' && $without[2]['text'] === 'M');
+    check('in the same colour as with it, for a name in plain letters', is_array($without) && $without[0]['hue'] === $hue('Lena Park'));
+    check('a letter beyond A to Z is kept', is_array($without) && strpos($without[1]['text'], 'é') === 0);
 
     echo "\n$passed passed, $failed failed\n";
 

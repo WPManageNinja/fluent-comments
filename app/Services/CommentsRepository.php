@@ -365,9 +365,13 @@ class CommentsRepository
 
         $text = $letters ? $letters[0] . (count($letters) > 1 ? end($letters) : '') : '';
 
+        // WordPress runs without mbstring. Without it a letter beyond A to Z
+        // stays as typed, and one person is still one colour.
+        $hasMbstring = function_exists('mb_strtoupper') && function_exists('mb_strtolower');
+
         return [
-            'text' => mb_strtoupper($text, 'UTF-8'),
-            'hue'  => crc32(mb_strtolower($name, 'UTF-8')) % 360,
+            'text' => $hasMbstring ? mb_strtoupper($text, 'UTF-8') : strtoupper($text),
+            'hue'  => crc32($hasMbstring ? mb_strtolower($name, 'UTF-8') : strtolower($name)) % 360,
         ];
     }
 

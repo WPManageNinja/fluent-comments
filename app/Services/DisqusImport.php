@@ -52,8 +52,6 @@ class DisqusImport
 
     const HISTORY_OPTION = '_fluent_comments_import_history';
 
-    const HISTORY_SIZE = 20;
-
     /**
      * The post each thread belongs to.
      *
@@ -273,6 +271,18 @@ class DisqusImport
                     }
 
                     $match = reset($candidates);
+
+                    // Two of the export for one copy: by the same person in
+                    // one minute, and only one of them copied. The words
+                    // decide that too, or the first takes the other's copy.
+                    $rivals = array_filter($pending, function ($other, $otherKey) use ($key, $match, $rule) {
+                        return $otherKey !== $key && $rule($other, $match);
+                    }, ARRAY_FILTER_USE_BOTH);
+
+                    if ($rivals && !self::sameText($d['text'], $match['text'])) {
+                        continue;
+                    }
+
                     $claimed[$match['id']] = true;
                     $verdicts[(string)$d['comment']['id']] = ['state' => 'here', 'comment' => $match['id'], 'why' => 'matched'];
                     unset($pending[$key]);
@@ -468,11 +478,22 @@ class DisqusImport
     {
         $lower = array_change_key_case($names, CASE_LOWER);
 
-        return preg_replace_callback('#@([\w.-]+):disqus#i', function ($m) use ($lower) {
-            $name = isset($lower[strtolower($m[1])]) ? trim((string)$lower[strtolower($m[1])]) : '';
+        // Not inside code: there it is what somebody typed, to be copied.
+        $parts = preg_split('#(<pre\b.*?</pre>|<code\b.*?</code>)#is', (string)$html, -1, PREG_SPLIT_DELIM_CAPTURE);
 
-            return '@' . ($name !== '' ? htmlspecialchars($name, ENT_NOQUOTES, 'UTF-8') : $m[1]);
-        }, (string)$html);
+        foreach ($parts as $index => $part) {
+            if ($index % 2) {
+                continue;
+            }
+
+            $parts[$index] = preg_replace_callback('#@([\w.-]+):disqus#i', function ($m) use ($lower) {
+                $name = isset($lower[strtolower($m[1])]) ? trim((string)$lower[strtolower($m[1])]) : '';
+
+                return '@' . ($name !== '' ? htmlspecialchars($name, ENT_NOQUOTES, 'UTF-8') : $m[1]);
+            }, $part);
+        }
+
+        return implode('', $parts);
     }
 
     /**
@@ -690,8 +711,11 @@ class DisqusImport
             }
         }
 
+        // Not trimmed: an import that fell off the list could no longer be
+        // undone. Only imports that added or linked something and are not
+        // undone yet are in it.
         array_unshift($history, ['id' => (string)$run, 'count' => $added, 'linked' => $linked, 'user_id' => (int)$userId, 'time' => time()]);
-        update_option(self::HISTORY_OPTION, array_slice($history, 0, self::HISTORY_SIZE), false);
+        update_option(self::HISTORY_OPTION, $history, false);
     }
 
     /**

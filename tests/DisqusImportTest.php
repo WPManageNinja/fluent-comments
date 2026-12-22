@@ -560,6 +560,35 @@ check('nor what another import added', $ivy && get_comment($ivy));
 check('takes it out of the history', array_column(DisqusImport::history(), 'id') === ['cccccccccccc']);
 check('an import not in the history is refused', is_wp_error(DisqusImport::undo('aaaaaaaaaaaa')) && is_wp_error(DisqusImport::undo('')));
 
+echo "\nEvery import can be undone, however many came after it\n";
+
+for ($i = 0; $i < 21; $i++) {
+    DisqusImport::import([$disqus('6' . $i, '2019-01-0' . (1 + $i % 9) . 'T0' . ($i % 10) . ':00:00Z', 'Reader ' . $i, '<p>From import number ' . $i . '</p>')], $posts, sprintf('run%09d', $i));
+}
+$runs = array_values(array_filter(array_column(DisqusImport::history(), 'id'), function ($id) {
+    return strpos($id, 'run') === 0;
+}));
+check('twenty-one imports, all twenty-one in the list', count($runs) === 21);
+$first = DisqusImport::undo('run000000000');
+check('the first of them can still be undone', !is_wp_error($first) && $first['removed'] === 1);
+
+echo "\nTwo by one person in one minute, and only one of them copied\n";
+
+// Disqus's plugin missed the first; the second is here. Only the words can
+// say which of the two it is.
+$gus = $here(['comment_author' => 'Gus', 'comment_date_gmt' => '2016-08-01 09:00:00', 'comment_content' => 'The second one, which is the copy']);
+$pair = DisqusImport::check([
+    $disqus('1030', '2016-08-01T09:00:05Z', 'Gus', '<p>The first one, never copied</p>'),
+    $disqus('1031', '2016-08-01T09:00:50Z', 'Gus', '<p>The second one, which is the copy</p>'),
+], $posts);
+check('the copy is the one with its words', ($pair['1031']['state'] ?? '') === 'here' && ($pair['1031']['comment'] ?? 0) === $gus);
+check('and the other is new, not taken for it', ($pair['1030']['state'] ?? '') === 'new');
+
+echo "\nA mention code inside code is code\n";
+
+check('in a code block, shown as it was written', $show("Use this:\n\n<pre><code>\$who = '@Lena_Park:disqus';</code></pre>") === "Use this:\n\n<pre><code>\$who = '@Lena_Park:disqus';</code></pre>");
+check('in inline code too', $show('Type <code>@jmorel:disqus</code> to mention @jmorel:disqus.') === 'Type <code>@jmorel:disqus</code> to mention @Julien.');
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
 }

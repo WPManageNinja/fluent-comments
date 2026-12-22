@@ -273,7 +273,8 @@ and is cut off silently. Same requests twice: `import-check` writes nothing,
   known by `dsq_post_id` (or our `_fluent_comments_disqus_id`) when it has
   one; otherwise by post + minute (WordPress kept the minute, Disqus the
   second) + name, then minute + mostly the same words (renamed account), then
-  name + same words within a day (wrong time zone). Live comments claim first.
+  name + same words within a day (wrong time zone). Two that fit on either
+  side (two by one person in one minute): the words decide. Live comments claim first.
   A copy marked with a Disqus id is never taken by its look.
 - **Added with `wp_insert_comment()`**, deliberately: the submission path would
   date them today, run the spam guard and flood check, and fire `comment_post`
@@ -299,7 +300,8 @@ and is cut off silently. Same requests twice: `import-check` writes nothing,
   `CommentLinker` is used by no screen now.
 - **Undo** per import: deletes what it added (`_fluent_comments_import`), puts
   what it linked (`_fluent_comments_import_linked`) back to 0 while it still has
-  that account. Running the same or a newer export again adds only what is new.
+  that account. The list is never trimmed, so every import stays undoable.
+  Running the same or a newer export again adds only what is new.
 - `tests/DisqusImportTest.php` runs the real SQL on SQLite;
   `tests/disqus-reader.mjs` the reader.
 

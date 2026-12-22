@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",
-    "test": "bash tests/run-php.sh && node tests/render-parity.mjs && node tests/text-column.mjs && node tests/format.mjs && node tests/fold-code.mjs && node tests/page-comments.mjs && node tests/edge-gap.mjs && node tests/theme-link.mjs && node tests/disqus-reader.mjs && node tests/comment-links.mjs && node tests/member-session.mjs",
+    "test": "bash tests/run-php.sh && node tests/render-parity.mjs && node tests/text-column.mjs && node tests/format.mjs && node tests/fold-code.mjs && node tests/page-comments.mjs && node tests/edge-gap.mjs && node tests/theme-link.mjs && node tests/disqus-reader.mjs && node tests/comment-links.mjs && node tests/member-session.mjs && node tests/comment-list.mjs",
     "build": "npm run i18n && npm run build:main && npm run build:block",
     "i18n": "node i18n.node.js",
     "build:main": "vite build",

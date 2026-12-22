@@ -55,7 +55,9 @@
         error: '',
         // Newest or oldest first. The page is drawn newest first for everybody.
         order: first?.order === 'oldest' ? 'oldest' : 'newest',
-        sorting: false
+        sorting: false,
+        // The first load failed: offer to try again.
+        firstFailed: false
     });
 
     const requests = createCommentList(
@@ -161,6 +163,10 @@
         requests.loadFirst().then(() => revealLinkedComment(true));
     }
 
+    function retryFirst() {
+        requests.retryFirst().then(() => revealLinkedComment(true));
+    }
+
     /**
      * The page carries no comments by default; load them once the reader is
      * within a screen of the section, either way, so they are usually there
@@ -216,7 +222,9 @@
                 return;
             }
 
-            requests.load().finally(() => {
+            requests.load().then((ok) => {
+                list.firstFailed = !ok;
+            }).finally(() => {
                 loading = false;
                 revealLinkedComment();
             });
@@ -291,6 +299,10 @@
                 <button class="flc_button" disabled={list.loadingMore} onclick={requests.loadMore}>
                     {list.loadingMore ? i18n.loading : i18n.load_more}
                 </button>
+            </div>
+        {:else if list.firstFailed && !list.waiting}
+            <div class="flc_load_more">
+                <button class="flc_button" onclick={retryFirst}>{i18n.try_again}</button>
             </div>
         {/if}
     {/if}

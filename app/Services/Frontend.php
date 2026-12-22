@@ -795,6 +795,8 @@ class Frontend
             // The badge on a comment by the post's author.
             'author_badge'         => __('Author', 'fluent-comments'),
             'load_more'            => __('Load more comments', 'fluent-comments'),
+            // Under the error, when the first load of comments failed.
+            'try_again'            => __('Try again', 'fluent-comments'),
             'comments_closed'      => __('Comments are closed.', 'fluent-comments'),
             'awaiting_moderation'  => __('Your comment is awaiting moderation.', 'fluent-comments'),
             // In place of a comment that is held, spam or trashed, above the

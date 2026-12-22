@@ -22,6 +22,7 @@ node tests/theme-link.mjs     # the accent is the theme's link colour
 node tests/disqus-reader.mjs  # reading a Disqus export in the browser
 node tests/comment-links.mjs  # a #comment-N link followed on the page
 node tests/member-session.mjs # a member's form asks who they are on load
+node tests/comment-list.mjs   # which list answers count when they cross
 pnpm test             # all of the above; fails on any PHP warning too
 ```
 
@@ -346,7 +347,9 @@ leaves From/Reply-To empty unless set, so `wp_mail()` still decides by default.
 
 **Svelte 5** (`resources/js/`) — `app.js` mounts to `.fluent_dynamic_comments`,
 hydrating from the `data-bootstrap` JSON. Runes syntax. `ajax.js` is the single
-XHR client; `session.js` memoises and calls `invalidateSession()` after each post
+XHR client; `comment-list.js` owns the list's requests (a sort or first load
+makes any answer asked for before it stale; Load more waits for them);
+`session.js` memoises and calls `invalidateSession()` after each post
 (tokens are single-use); `validate.js` mirrors
 `CommentSubmission::validateIdentity()` and never decides.
 `FormatToolbar.svelte` (shown once the form opens) types plain marks through

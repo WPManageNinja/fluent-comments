@@ -4,7 +4,7 @@ Tags: comments, ajax comments, spam protection, antispam, comment notification
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,10 +23,12 @@ FluentComments works on classic themes, block (FSE) themes and page builders. Ev
 * **AJAX comments.** Post a comment or a reply with no page reload.
 * **Comment spam protection.** Signed tokens, a honeypot, a timing check and rate limits, with no CAPTCHA for your readers.
 * **Threaded replies** that follow your WordPress discussion depth.
-* **"Load more" pagination** instead of 400 comments in one request.
+* **A formatting toolbar** for bold, italic, links, inline code, code blocks and quotes. It writes plain marks readers can also type by hand (`**bold**`, `*italic*`, `[text](https://…)`, backticks, ``` fences, `> `), saved as ordinary HTML.
+* **Long comments fold.** A comment longer than about twelve lines shows its first lines and fades out, with **Show more** to read the rest - one button per comment, code included. Long code in a short comment folds the same way. Switch it off under Settings ("Fold long comments"); set `--fcom-comment-max-height` and `--fcom-code-max-height` to show more or fewer lines.
+* **"Load more" pagination** instead of 400 comments in one request: about 50 comments at a time, replies counted, and a conversation is never split between two loads. Readers can sort **Newest** or **Oldest** first.
 * **Five comment notification emails.** Each one can be edited, previewed and switched off.
 * **An email template designer.** Your logo, your colors, your footer and your From address, shared by all five.
-* **Block (FSE) theme support** with a real block, plus a `[fluent_comments]` shortcode for page builders.
+* **Works on block (FSE) and classic themes alike** with nothing to place, plus a block and a `[fluent_comments]` shortcode for putting comments anywhere else.
 * **Cache friendly.** There is no security nonce anywhere in the plugin, so a cached comment form never expires.
 * **Light, dark and system** appearance for the admin screen.
 * **Developer friendly.** A small, documented set of actions and filters.
@@ -78,7 +80,9 @@ FluentComments owns every notification your site sends about a comment, and puts
 * A **FluentComments block** for the Site Editor, with its own title, avatar, color and border radius controls
 * A `[fluent_comments]` shortcode that works anywhere, including page builders
 * On a classic theme it takes over `comments_template` automatically, so there is nothing to place
-* On a block theme the plugin **never rewrites your templates for you**. Instead, the settings screen works out which template each of your post types renders through, follows its template parts and patterns, and tells you exactly which post types still need the block placed
+* On a block theme it shows up wherever your templates have WordPress's **Comments** block, so there is nothing to place there either. Your templates are never edited: the Comments block stays in them, and switching FluentComments off brings WordPress's comments back
+* If a template has no Comments block, the settings screen tells you which post types render through it
+* Comments are as wide as your theme makes them. To line them up with your post's text instead, on any theme and any screen, turn on **Line comments up with the post text** in Settings
 
 = ⚙️ Settings that don't fight WordPress =
 
@@ -91,7 +95,7 @@ They are read and written **in place** as real WordPress options, never copied. 
 Assume every page on your site is served from a full page cache to somebody else. FluentComments does.
 
 * **Nothing visitor specific is ever printed into the HTML.** No identity, no token, and no security nonce anywhere in the plugin, so a comment form served from cache can never fail with a stale security token.
-* The first page of comments is **rendered into the page itself**, so a visitor who only reads never triggers an uncached request.
+* Comments **load when a reader scrolls near them**, so a reader who never does costs nothing: no comment in the page, no request. Or switch on "Put comments in the page for search engines" to write the first batch into the page itself.
 * Everything per visitor is fetched **on intent**, when someone actually goes to comment.
 
 = 🧑‍💻 For developers =
@@ -128,7 +132,7 @@ FluentComments is fully open source. If you want to contribute, or just report a
 2. Activate FluentComments from the Plugins page.
 3. Go to **Comments › FluentComments** and pick the post types it should handle. That is the whole setup.
 
-**If your theme is a block (FSE) theme**, there is one extra step. Open the Site Editor, edit the template your posts render through, replace the **Comments** block with the **FluentComments** block, and save. Or drop the `[fluent_comments]` shortcode wherever you want comments. The settings screen checks this for you and tells you which post types still need it.
+This works the same on a block (FSE) theme: FluentComments shows up wherever your templates have the **Comments** block. If a template has none, the settings screen tells you which post types are affected; add the Comments block, the **FluentComments** block or the `[fluent_comments]` shortcode to it.
 
 == Frequently Asked Questions ==
 
@@ -154,7 +158,7 @@ FluentComments renders its own comment form, so a field another plugin wants to 
 
 = Does it work with block (FSE) themes? =
 
-Yes. Add the **FluentComments** block in the Site Editor, or use the `[fluent_comments]` shortcode. The plugin never edits your templates on your behalf. But the settings screen does work out which template each post type renders through, looks inside it and its template parts, and tells you which ones still need the block.
+Yes, with nothing to set up. FluentComments shows up wherever your theme's templates have WordPress's **Comments** block, which every default block theme has on its post template. Your templates are never edited. To put comments somewhere else, use the **FluentComments** block or the `[fluent_comments]` shortcode; the Comments block then stays out of the way rather than showing a second copy. The settings screen works out which template each post type renders through, looks inside it and its template parts, and tells you if one has nowhere for comments to go.
 
 = Does it work with Elementor, Divi, Bricks and other page builders? =
 
@@ -166,7 +170,7 @@ Yes, and it is designed for it. Nothing visitor specific is printed into the pag
 
 = Will it slow down my site? =
 
-No. The first page of comments is rendered into the page itself, so a visitor who only reads never triggers an extra request. There is no webfont, no external service and no third party script. Comments load in pages rather than all at once.
+No. Comments load only when a reader scrolls near them, so a reader who never does downloads none of them and makes no extra request. There is no webfont, no external service and no third party script. Comments load in batches rather than all at once.
 
 = Can I keep my existing comments? =
 
@@ -174,7 +178,12 @@ Yes. FluentComments uses the normal WordPress comments table and the normal Word
 
 = Can I restyle the comments to match my theme? =
 
-Yes. Every color, spacing value and radius is a CSS custom property, so a handful of `--fcom-*` overrides in your theme will restyle the whole thing. The block also exposes its title, avatars, colors and border radius in the editor sidebar.
+Usually you need nothing: the comments take their colours from your theme's own text colour, so they follow a light, dark or any other mode by themselves. To use your theme's colours instead, set a few `--fcom-*` custom properties in your theme's CSS, for every mode at once or per mode:
+
+`.fluent_comments_wrap { --fcom-text-link: #0a7d6b; --fcom-primary-button: #0a7d6b; --fcom-primary-button-text: #fff; }`
+`[data-theme="dark"] .fluent_comments_wrap { --fcom-text-link: #5eead4; }`
+
+The ones you are most likely to want: `--fcom-text-link` (the accent), `--fcom-primary-text`, `--fcom-secondary-text`, `--fcom-primary-border`, `--fcom-thread-line` (the lines joining replies), `--fcom-primary-button` and `--fcom-primary-button-text`, `--fcom-avatar-size`, and `--fcom-avatar-size-reply` if replies should be smaller (unset, they are the same size). The block also exposes its title, avatars, colors and border radius in the editor sidebar.
 
 = Does it respect my WordPress Discussion settings? =
 
@@ -215,6 +224,24 @@ Only do that when your origin server cannot be reached directly, bypassing the p
 8. The whole screen in dark mode, remembered per browser
 
 == Changelog ==
+
+= 2.2.0 =
+* New: Import › Disqus. Bring comments over from a Disqus export: whole threads with their code and mentions, copies already on the site recognised and skipped, your own comments linked to your account, and an Undo for each import.
+* New: people with no photo can show their initials, in a colour of their own. Choose "Initials (FluentComments)" under Settings › Discussion › Default Avatar.
+* New: the comment box has a title bar with the comment count and, when you are signed in, your photo and name. The box takes the full width.
+* New: a formatting toolbar for bold, italic, links, inline code, code blocks and quotes.
+* New: Newest and Oldest order above the list.
+* New: comments load as a reader gets near them, about 50 at a time with replies counted, with placeholders while they load. They can also be put in the page for search engines.
+* New: long comments and long code fold behind "Show more".
+* New: comments by the post's author are marked, and every name takes the accent colour.
+* New: a link to a comment lands on it and marks it, even when it is in a later batch.
+* Improved: the comment section follows the theme - its link colour, text colour, width and light or dark mode - and keeps clear of the window's edge.
+* Improved: replies stop indenting at the thread depth setting and say who they answer. Replies to a held comment still show.
+* Improved: the theme's comment count matches the section's; pingbacks are no longer counted.
+* Improved: a signed-out commenter cannot use the email address of an account on the site.
+* Fixed: code that lost its code block shows as code again, and one listing is one block.
+* Fixed: comments are ordered by date, not by database ID.
+* Fixed: on block themes the comment section shows up with nothing to place.
 
 = 2.1.1 =
 * Fixed: UI color issues for the Radio Buttons.

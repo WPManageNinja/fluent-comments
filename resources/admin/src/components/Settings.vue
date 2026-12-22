@@ -43,7 +43,61 @@
                         <el-switch v-model="settings.reject_native_comments" active-value="yes" inactive-value="no" />
                     </div>
 
-                    <p v-if="showPlacementWarning" class="flc_inline_warn" v-html="placementWarning"></p>
+                    <div class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Line comments up with the post text') }}</strong>
+                            <span>{{ $t('Off: comments are as wide as your theme makes them. On: they narrow to the column your post\'s text is in, on any screen.') }}</span>
+                        </div>
+                        <el-switch v-model="settings.match_post_width" active-value="yes" inactive-value="no" />
+                    </div>
+                    <div class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Fold long comments') }}</strong>
+                            <span>{{ $t('A comment longer than about twelve lines shows its first lines, with Show more to read the rest.') }}</span>
+                        </div>
+                        <el-switch v-model="settings.fold_long_comments" active-value="yes" inactive-value="no" />
+                    </div>
+                </section>
+
+                <section class="flc_card">
+                    <header class="flc_card_head">
+                        <h2>{{ $t('How comments load') }}</h2>
+                    </header>
+
+                    <div class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Put comments in the page for search engines') }}</strong>
+                            <span>{{ $t('Off: comments load when a reader scrolls near them, so a reader who never does costs nothing. On: the first comments are part of the page, where search engines can read them.') }}</span>
+                        </div>
+                        <el-switch v-model="settings.comments_in_page" active-value="yes" inactive-value="no" />
+                    </div>
+
+                    <div class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Load comments in batches') }}</strong>
+                            <span>{{ $t('On: a batch at a time, replies counted, with Load more for the next. A conversation is never split between two. Off: every comment at once, up to 1,000.') }}</span>
+                        </div>
+                        <el-switch v-model="settings.paginate_comments" active-value="yes" inactive-value="no" />
+                    </div>
+
+                    <div v-if="settings.paginate_comments === 'yes'" class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Comments per batch') }}</strong>
+                            <span>{{ $t('About this many, 10 to 100. A batch ends where a conversation does, so it can run a little over.') }}</span>
+                        </div>
+                        <el-input-number v-model="settings.comments_per_load" :min="10" :max="100" :step="5" size="small" controls-position="right" />
+                    </div>
+
+                    <div class="flc_row">
+                        <div class="flc_row_text">
+                            <strong>{{ $t('Start with') }}</strong>
+                            <span>{{ $t('Readers can switch between the two above the comments.') }}</span>
+                        </div>
+                        <el-radio-group v-model="settings.default_order">
+                            <el-radio-button value="newest" :label="$t('Newest first')"/>
+                            <el-radio-button value="oldest" :label="$t('Oldest first')"/>
+                        </el-radio-group>
+                    </div>
                 </section>
 
                 <section class="flc_card">
@@ -97,7 +151,7 @@
                     <div class="flc_row">
                         <div class="flc_row_text">
                             <strong>{{ $t('Hold comments with this many links') }}</strong>
-                            <span>{{ $t('Link count is the single best spam signal. Two is a sensible default.') }}</span>
+                            <span>{{ $t('Typed web addresses count too. 1 holds every comment with a link; 2 is a sensible default.') }}</span>
                         </div>
                         <el-input-number v-model="discussion.comment_max_links" :min="0" :max="100" size="small" />
                     </div>
@@ -105,7 +159,7 @@
             </main>
 
             <aside class="flc_sidebar">
-                <section v-if="showPlacementPanel" class="flc_panel flc_panel_notice" :class="{ flc_panel_bad: showPlacementWarning }">
+                <section v-if="showPlacementPanel" class="flc_panel flc_panel_notice">
                     <div class="flc_panel_head">
                         <h2>{{ $t('Placement needed') }}</h2>
                         <button type="button" class="flc_link_button" :disabled="scanning" @click="scanTemplates()">
@@ -114,12 +168,12 @@
                     </div>
 
                     <!-- translators: 1: <strong>FluentComments</strong>, 2: <code>[fluent_comments]</code>, the shortcode -->
-                    <p class="flc_panel_intro" v-html="$t('Block theme, so nothing is placed for you. These post types need the %1$s block or %2$s in the template they render through.', '<strong>FluentComments</strong>', '<code>[fluent_comments]</code>')"></p>
+                    <p class="flc_panel_intro" v-html="$t('FluentComments shows up wherever your theme\'s templates have the Comments block. These post types render through a template without one, so their posts show no comments. Add the Comments block, the %1$s block or %2$s to it.', '<strong>FluentComments</strong>', '<code>[fluent_comments]</code>')"></p>
 
                     <ul class="flc_setup_list">
                         <li v-for="row in unplaced" :key="row.post_type" class="flc_setup_row">
                             <div class="flc_setup_row_head">
-                                <span class="flc_dot" :class="'flc_dot_' + statusOf(row)"></span>
+                                <span class="flc_dot flc_dot_warn"></span>
                                 <strong>{{ row.label }}</strong>
                             </div>
                             <div>{{ statusLabel(row) }}</div>
@@ -198,39 +252,19 @@ export default {
             return this.appVars.using_block_theme === 'yes';
         },
         /**
-         * Post types whose template has neither the block nor the shortcode.
-         * Empty until the first scan lands, so this never flashes a warning
-         * at somebody who has done nothing wrong.
+         * Post types whose template has nothing FluentComments can show up
+         * in: no Comments block (which it draws itself in), no FluentComments
+         * block, no shortcode. Empty until the first scan lands, so this
+         * never flashes a warning at somebody who has done nothing wrong.
          */
         unplaced() {
-            return this.scan.filter(row => !row.has_block && !row.has_shortcode);
-        },
-        unplacedLabels() {
-            return this.unplaced.map(row => row.label).join(', ');
-        },
-        /**
-         * Two whole sentences rather than a spliced "has"/"have", which is
-         * a plural rule English happens to make cheap and most languages
-         * do not.
-         */
-        placementWarning() {
-            /* translators: %s is a comma separated list of post type names */
-            const singular = this.$t('<strong>%s</strong> has neither the FluentComments block nor the shortcode in the template. With this on, those posts cannot take comments at all.', this.unplacedLabels);
-            /* translators: %s is a comma separated list of post type names */
-            const plural = this.$t('<strong>%s</strong> have neither the FluentComments block nor the shortcode in the template. With this on, those posts cannot take comments at all.', this.unplacedLabels);
-
-            return this.unplaced.length > 1 ? plural : singular;
+            return this.scan.filter(row => !row.has_block && !row.has_shortcode && !row.has_core_comments);
         },
         coreChip() {
             return '<span class="flc_chip">' + this.$t('Core') + '</span>';
         },
         discussionLink() {
             return '<a href="' + this.appVars.discussion_url + '">' + this.$t('Settings › Discussion') + '</a>';
-        },
-        showPlacementWarning() {
-            return this.isBlockTheme
-                && this.settings.reject_native_comments === 'yes'
-                && this.unplaced.length > 0;
         },
         /**
          * Only when there is something to do about it. Everything placed,
@@ -241,29 +275,10 @@ export default {
         }
     },
     methods: {
-        statusOf(row) {
-            if (row.has_block || row.has_shortcode) {
-                return 'ok';
-            }
-
-            return row.has_core_comments ? 'bad' : 'warn';
-        },
         statusLabel(row) {
-            if (row.has_block) {
-                return this.$t('FluentComments block found');
-            }
-
-            if (row.has_shortcode) {
-                return this.$t('[fluent_comments] shortcode found');
-            }
-
-            if (!row.template) {
-                return this.$t('No matching template');
-            }
-
-            return row.has_core_comments
-                ? this.$t('Still using the default Comments block')
-                : this.$t('Nothing found yet');
+            return row.template
+                ? this.$t('No Comments block in the template')
+                : this.$t('No matching template');
         },
         updateSettings() {
             this.saving = true;

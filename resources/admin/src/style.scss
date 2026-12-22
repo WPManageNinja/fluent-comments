@@ -70,10 +70,6 @@
   --flc-note-ink: #6b5405;
   --flc-note-strong: #8a6508;
 
-  --flc-bad-bg: #fcf0f1;
-  --flc-bad-panel-bg: #fffafa;
-  --flc-bad-line: #efc5c6;
-  --flc-bad-ink: #7a2225;
 
   --flc-container: 1350px;
   --flc-gutter: 30px;
@@ -196,8 +192,8 @@
 
 }
 
-// Three tabs, centred in the bar. The pill is on the link rather than a
-// moving indicator: there are three of them and they never reorder.
+// Four tabs, centred in the bar. The pill is on the link rather than a
+// moving indicator: there are only a few and they never reorder.
 .flc_nav {
   display: flex;
   align-items: center;
@@ -457,7 +453,9 @@
 }
 
 .flc_field {
-  label {
+  // The field's own label only: an Element Plus checkbox is a <label> too,
+  // and as a block it put its box on one line and its text on the next.
+  > label {
     display: block;
     margin-bottom: 7px;
 
@@ -588,15 +586,6 @@
   }
 }
 
-.flc_panel_bad {
-  border-color: var(--flc-bad-line);
-  background: var(--flc-bad-panel-bg);
-
-  h2 {
-    color: var(--flc-bad-ink);
-  }
-}
-
 .flc_side_row {
   display: flex;
   align-items: center;
@@ -653,9 +642,7 @@
   background: var(--flc-ink-soft);
 }
 
-.flc_dot_ok   { background: var(--flc-success); }
 .flc_dot_warn { background: var(--flc-warning); }
-.flc_dot_bad  { background: var(--flc-danger); }
 
 .flc_chip {
   display: inline-block;
@@ -673,23 +660,13 @@
   white-space: nowrap;
 }
 
-// Amber: not set up yet. Red: this will break something.
+// Amber: not set up yet.
 .flc_inline_note {
   margin: 14px 0 0;
   padding: 9px 13px;
   border-left: 3px solid var(--flc-warning);
   background: var(--flc-note-bg);
   color: var(--flc-note-ink);
-  font-size: 13px;
-  border-radius: 0 6px 6px 0;
-}
-
-.flc_inline_warn {
-  margin: 14px 0 0;
-  padding: 9px 13px;
-  border-left: 3px solid var(--flc-danger);
-  background: var(--flc-bad-bg);
-  color: var(--flc-bad-ink);
   font-size: 13px;
   border-radius: 0 6px 6px 0;
 }
@@ -1017,7 +994,12 @@ code {
   }
 }
 
-// Element Plus, pulled onto the shared palette.
+// Element Plus, pulled onto the shared palette. A confirm box is put on
+// the body, outside the app, so it is given the accent by class (app.js).
+.flc_message_box {
+  --el-color-primary: var(--flc-primary);
+}
+
 #fluent_comment_app {
   --el-color-primary: #4f66f5;
   --el-color-success: #22c55e;
@@ -1189,10 +1171,6 @@ body.fluent_theme_dark {
   --flc-note-ink: #e8cf92;
   --flc-note-strong: #f0d79b;
 
-  --flc-bad-bg: #2c1a1c;
-  --flc-bad-panel-bg: #261618;
-  --flc-bad-line: #5a2b2e;
-  --flc-bad-ink: #f0a8ab;
 
   /**
    * Element Plus's dark palette pulled onto ours.
@@ -1285,4 +1263,126 @@ body.fluent_theme_dark {
     border-radius: 8px;
     padding: 12px;
   }
+}
+
+// Import › Disqus.
+.flc_import_file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.flc_import_summary {
+  margin: 16px 0 0;
+  color: var(--flc-ink);
+}
+
+.flc_import_choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.flc_import_mine {
+  width: 100%;
+  max-width: 480px;
+}
+
+.flc_import_option {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.flc_import_actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.flc_import_left {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--flc-ink-soft);
+}
+
+.flc_import_lost {
+  margin-top: 12px;
+
+  ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    list-style: disc;
+  }
+}
+
+// Fixed columns: with the browser sizing them, a long link in one comment
+// squeezed the name column down to a word a line.
+.flc_import_table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+
+  .flc_import_col_by {
+    width: 200px;
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--flc-ink-soft);
+    padding: 6px 12px 6px 0;
+  }
+
+  td {
+    padding: 8px 12px 8px 0;
+    border-top: 1px solid var(--flc-line-soft);
+    color: var(--flc-ink);
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  td:last-child {
+    overflow-wrap: anywhere;
+  }
+
+  // Under the name, so one column says who and when.
+  .flc_import_date {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--flc-ink-soft);
+  }
+}
+
+.flc_import_post {
+  display: block;
+  font-weight: 600;
+}
+
+.flc_import_excerpt {
+  display: block;
+  margin-top: 2px;
+  color: var(--flc-ink-soft);
+}
+
+.flc_import_yours {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--flc-primary);
+  background: var(--flc-primary-soft);
+}
+
+.flc_import_entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }

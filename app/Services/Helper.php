@@ -29,7 +29,20 @@ class Helper
             'reject_native_comments'    => 'yes',
             'email_on_comment_approval' => 'no',
             'email_on_reply'            => 'no',
-            'email_to_author'           => 'no'
+            'email_to_author'           => 'no',
+            // Off: the section is as wide as the theme makes it. On: it is
+            // brought in to the column the post's text is in.
+            'match_post_width'          => 'no',
+            'fold_long_comments'        => 'yes',
+            // Off: comments load when a reader gets near them. On: the
+            // first load is part of the page, for search engines.
+            'comments_in_page'          => 'no',
+            // On: about comments_per_load at a time, with Load more. Off:
+            // all at once, up to CommentsRepository::MAX_PAYLOAD_NODES.
+            'paginate_comments'         => 'yes',
+            'comments_per_load'         => self::COMMENTS_PER_LOAD,
+            // Readers can switch; this is how the list starts.
+            'default_order'             => 'newest'
         ];
     }
 
@@ -105,12 +118,14 @@ class Helper
     }
 
     /**
-     * Whether the plugin puts its own form on this post by itself.
+     * Whether the plugin puts its own section on this post by itself.
      *
-     * Classic themes get the comments template swapped, so yes for every
-     * enabled post type. Block themes are placed by hand, so no. This
-     * governs rendering only: whether native submissions are rejected is a
-     * separate question, answered by willRejectNativeComments().
+     * Yes for every enabled post type, whatever the theme: a classic theme
+     * has its comments template swapped, a block theme has WordPress's
+     * Comments block drawn as our section (CommentsHandler). The filter is
+     * the way out for a site that wants to place it by hand. This governs
+     * rendering only: whether native submissions are rejected is a separate
+     * question, answered by willRejectNativeComments().
      *
      * @param \WP_Post|int|null $post
      * @return bool
@@ -123,9 +138,7 @@ class Helper
             return false;
         }
 
-        $isHandling = !self::isBlockTheme();
-
-        return (bool)apply_filters('fluent_comments/is_handling_comments', $isHandling, $post);
+        return (bool)apply_filters('fluent_comments/is_handling_comments', true, $post);
     }
 
     /**
@@ -134,9 +147,9 @@ class Helper
      * This is the contract the site owner opts into: pick the post types,
      * switch spam protection on, and anything posted to core's endpoint
      * without our fields is turned away. It is deliberately independent of
-     * the theme. On a block theme that means the posts stay closed until
-     * the FluentComments block or the shortcode is actually placed, which
-     * is why the admin notice says so in as many words.
+     * the theme. On a block theme whose template has no Comments block (nor
+     * our block or shortcode) those posts take no comments at all - as they
+     * would without the plugin - and the settings screen names them.
      *
      * @param \WP_Post|int|null $post
      * @return bool
@@ -171,19 +184,44 @@ class Helper
     }
 
     /**
-     * How many top level comments to load per request.
+     * About how many comments one load shows, replies counted, as on
+     * Disqus: whole conversations, newest first, until this many.
+     *
+     * Not WordPress's comments_per_page, which counts conversations ("top
+     * level comments per page"); fifty of those was everything at once on a
+     * post where comments have replies.
+     */
+    const COMMENTS_PER_LOAD = 50;
+
+    /**
+     * The owner's choice, 10 to 100 (Settings). Not in batches, everything
+     * at once - up to the ceiling one response is held to, so a post past
+     * it still gets a Load more.
      *
      * @return int
      */
     public static function getPerPage()
     {
-        $perPage = (int)get_option('comments_per_page', 20);
-
-        if ($perPage < 1) {
-            $perPage = 20;
+        if (self::getSetting('paginate_comments', 'yes') === 'no') {
+            $perLoad = CommentsRepository::MAX_PAYLOAD_NODES;
+        } else {
+            $perLoad = self::getSetting('comments_per_load', self::COMMENTS_PER_LOAD);
+            $perLoad = is_numeric($perLoad) ? min(100, max(10, (int)$perLoad)) : self::COMMENTS_PER_LOAD;
         }
 
-        return (int)apply_filters('fluent_comments/comments_per_page', $perPage);
+        $perLoad = (int)apply_filters('fluent_comments/comments_per_page', $perLoad);
+
+        return $perLoad > 0 ? $perLoad : self::COMMENTS_PER_LOAD;
+    }
+
+    /**
+     * How the list starts: 'newest' or 'oldest' first. Readers can switch.
+     *
+     * @return string
+     */
+    public static function getDefaultOrder()
+    {
+        return self::getSetting('default_order', 'newest') === 'oldest' ? 'oldest' : 'newest';
     }
 
     /**

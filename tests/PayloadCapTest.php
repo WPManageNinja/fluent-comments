@@ -2,11 +2,11 @@
 /**
  * The ceiling on how many comments one response will format.
  *
- * per_page caps the top level at 100, but 'threaded' pulls every descendant
- * of those 100 along with them, and each one costs an avatar URL, the
- * comment_text filters and a human readable date before it is even encoded.
- * One post with a runaway thread is otherwise an uncached request that
- * formats tens of thousands of nodes.
+ * A load is about fifty comments, but it takes a conversation whole, and
+ * 'threaded' pulls every descendant of that conversation along with it.
+ * Each one costs an avatar URL, the comment_text filters and a human
+ * readable date before it is even encoded. One post with a runaway thread
+ * is otherwise an uncached request that formats tens of thousands of nodes.
  *
  * This is a safety valve, not pagination. The thing worth guarding is that
  * it never fires for anybody real: a normal thread must come back whole,
@@ -24,6 +24,11 @@ namespace FluentComments\App\Services {
         public static function getPerPage()
         {
             return 20;
+        }
+
+        public static function getDefaultOrder()
+        {
+            return 'newest';
         }
 
         public static function getMaxDepth()
@@ -55,6 +60,16 @@ function get_avatar_url($comment, $args = [])
     return 'https://example.test/avatar.png';
 }
 
+function mysql2date($format, $date)
+{
+    return date($format, strtotime($date));
+}
+
+function get_option($name, $default = false)
+{
+    return ['date_format' => 'F j, Y', 'time_format' => 'g:i a'][$name] ?? $default;
+}
+
 function human_time_diff($from, $to = null)
 {
     return '3 days';
@@ -62,6 +77,12 @@ function human_time_diff($from, $to = null)
 
 function get_comments($args = [])
 {
+    // Nothing on these posts is held, spam or trashed: the lookup for
+    // comments not shown finds none.
+    if (is_array($args['status'] ?? null)) {
+        return [];
+    }
+
     if (!empty($args['count'])) {
         return count($GLOBALS['top_level']);
     }
@@ -82,6 +103,8 @@ class WP_Comment
     public $comment_author = 'Visitor';
     public $comment_content = 'Hello';
     public $comment_date_gmt = '2026-01-01 00:00:00';
+    public $comment_date = '2026-01-01 00:00:00';
+    public $user_id = 0;
 
     private $children = [];
 
@@ -180,15 +203,16 @@ check('and cut to the ceiling, not below it', countNodes($overCap) === $cap);
 check('the parent itself always survives', $overCap['ID'] === 1);
 check('and the replies that did fit are whole comments', isset($overCap['children'][0]['content']));
 
-echo "\nThe budget is shared by the page, not handed out per comment\n";
+echo "\nThe budget is shared by the load, not handed out per comment\n";
 
-// The real risk is a page of top level comments each carrying a large
-// thread. If every one got its own budget the page total would be a
-// multiple of the ceiling, so this goes through getPayload(), which is
-// where the budget is actually owned.
-$GLOBALS['top_level'] = [withReplies(1, 800), withReplies(2, 800), withReplies(3, 800)];
+// The real risk is a load whose last conversation - the one that takes it
+// past fifty, and comes whole - is a runaway thread. If it got a budget of
+// its own on top of what the load had already spent, the load would pass
+// the ceiling, so this goes through getPayload(), which is where the budget
+// is actually owned. Two small conversations come first and spend some.
+$GLOBALS['top_level'] = [withReplies(1, 10), withReplies(2, 10), withReplies(3, $cap * 3)];
 
-$payload = CommentsRepository::getPayload(1, 1, 20);
+$payload = CommentsRepository::getPayload(1, 0, 50);
 
 $total = 0;
 foreach ($payload['comments'] as $node) {
@@ -196,23 +220,24 @@ foreach ($payload['comments'] as $node) {
 }
 
 check('every top level comment is still returned', count($payload['comments']) === 3);
-check('the budget is shared, not handed out per comment', $total < 3 * $cap);
+check('the budget is shared, not handed out per comment', $total < 11 + 11 + $cap);
 check(
-    'so the page is bounded by the ceiling plus one node per top level comment',
+    'so the load is bounded by the ceiling plus one node per top level comment',
     $total <= $cap + count($payload['comments'])
 );
-check('and the third thread is the one that lost its replies', $payload['comments'][2]['children'] === []);
+check('and the runaway thread is the one that lost replies', count($payload['comments'][2]['children']) < $cap * 3);
+check('while the two before it are whole', countNodes($payload['comments'][0]) === 11 && countNodes($payload['comments'][1]) === 11);
 check('and the response says it was cut', $payload['truncated'] === true);
 
 $GLOBALS['top_level'] = [withReplies(1, 5), withReplies(2, 5)];
-$small = CommentsRepository::getPayload(1, 1, 20);
+$small = CommentsRepository::getPayload(1, 0, 20);
 
 $smallTotal = 0;
 foreach ($small['comments'] as $node) {
     $smallTotal += countNodes($node);
 }
 
-check('an ordinary page is whole', $smallTotal === 12);
+check('an ordinary load is whole', $smallTotal === 12);
 check('and is not flagged as cut', $small['truncated'] === false);
 
 $GLOBALS['top_level'] = [];

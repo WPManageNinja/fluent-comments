@@ -2,11 +2,12 @@ import Settings from './components/Settings.vue';
 import AllEmails from './components/emails/AllEmails.vue';
 import EditEmail from './components/emails/EditEmail.vue';
 import TemplateDesign from './components/emails/TemplateDesign.vue';
+import Import from './components/Import.vue';
 import About from './components/About.vue';
 import {$t} from './i18n';
 
 /*
- * Three tabs, and everything under Emails keeps the Emails tab lit - hence
+ * Four tabs, and everything under Emails keeps the Emails tab lit - hence
  * meta.active rather than matching the route name, which would drop the
  * highlight the moment you opened one email to edit it.
  */
@@ -35,6 +36,12 @@ export const routes = [
         component: EditEmail,
         props: true,
         meta: {title: $t('Edit Email'), active: 'emails'}
+    },
+    {
+        path: '/import',
+        name: 'import',
+        component: Import,
+        meta: {title: $t('Import'), active: 'import'}
     },
     {
         path: '/about',

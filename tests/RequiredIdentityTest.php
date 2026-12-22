@@ -38,6 +38,14 @@ function is_email($email)
     return (bool)preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', (string)$email);
 }
 
+/** A member's address, found whatever case it is typed in, as MySQL does. */
+$GLOBALS['accounts'] = ['lena@example.test' => 1];
+
+function email_exists($email)
+{
+    return $GLOBALS['accounts'][strtolower((string)$email)] ?? false;
+}
+
 class WP_Error
 {
     public $code;
@@ -130,12 +138,24 @@ foreach (['1' => 'on', '' => 'off'] as $value => $label) {
 
 $GLOBALS['options'] = [];
 
+echo "\nA member's address is theirs to comment with\n";
+
+$member = ['author' => 'Lena Park', 'email' => 'lena@example.test'];
+$taken = CommentSubmission::validateIdentity($member);
+
+check('a signed out comment with a member\'s address is refused', refuses($member) === 'flc_email_has_account');
+check('and told why, and what to do', is_wp_error($taken) && $taken->message === 'This email belongs to an account. Log in to comment with it.');
+check('whatever name is given with it', refuses(['author' => 'Somebody Else', 'email' => 'lena@example.test']) === 'flc_email_has_account');
+check('padding round the address does not get it past', refuses(['author' => 'Ada', 'email' => ' lena@example.test ']) === 'flc_email_has_account');
+check('a member\'s name with an address of one\'s own is fine', refuses(['author' => 'Lena Park', 'email' => 'someone@example.test']) === '');
+
 echo "\nA logged in commenter is never asked\n";
 
 $GLOBALS['current_user_id'] = 7;
 
 check('because core fills both from their account', refuses([]) === '');
 check('and whatever was posted is not held against them', refuses(['author' => '', 'email' => 'not-an-email']) === '');
+check('the member themself, signed in, comments with their own address', refuses($member) === '');
 
 $GLOBALS['current_user_id'] = 0;
 

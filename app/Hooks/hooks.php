@@ -9,3 +9,4 @@
 
 (new \FluentComments\App\Hooks\Handlers\AdminSettingsHandler())->register();
 (new \FluentComments\App\Hooks\Handlers\EmailSettingsHandler())->register();
+(new \FluentComments\App\Hooks\Handlers\ImportHandler())->register();

@@ -3,10 +3,11 @@
 namespace FluentComments\App\Services;
 
 /**
- * On a block theme nothing is placed automatically, so the admin screen
- * would otherwise be asking the site owner to take our word for it. This
- * resolves the template each selected post type actually renders through
- * and looks for our block or our shortcode inside it.
+ * On a block theme our section goes where the template has WordPress's
+ * Comments block, or our own block or shortcode. A template with none of
+ * them shows no comments, and the admin screen would otherwise be asking
+ * the site owner to take our word for it. This resolves the template each
+ * selected post type actually renders through and looks inside it.
  *
  * Templates nest: a Comments block usually lives in a template part, and
  * sometimes inside a pattern, so the walk follows both.
@@ -17,7 +18,12 @@ class TemplateScanner
 
     const SHORTCODE = 'fluent_comments';
 
-    const CORE_COMMENT_BLOCKS = ['core/comments', 'core/post-comments'];
+    /**
+     * WordPress's comment blocks, which a block theme draws as our section
+     * (CommentsHandler::replaceCoreCommentsBlock()). post-comments is the
+     * older Comments block; a comment form can also stand on its own.
+     */
+    const CORE_COMMENT_BLOCKS = ['core/comments', 'core/post-comments', 'core/post-comments-form'];
 
     /**
      * How deep template parts and patterns are followed before we give up.

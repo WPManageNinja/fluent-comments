@@ -1,19 +1,84 @@
-// CSS Custom Properties (using fcom theme convention)
+// FluentComments, public styles.
+//
+// Every colour starts from the text colour the theme already gives the page
+// (currentColor), mixed with transparency for the quieter shades. So the
+// section follows a theme's light, dark or any other mode on its own, with
+// no stylesheet of ours to override. A theme that wants its own colours sets
+// any of the tokens below - on :root, on .fluent_comments_wrap, or per mode:
+//
+//     [data-theme="dark"] .fluent_comments_wrap { --fcom-text-link: #5eead4; }
+//
+// The block's colour settings write the same tokens, inline.
 :root {
-  // Colors (fallbacks - will inherit from theme if defined)
-  --fcom-primary-text: #19283a;
-  --fcom-secondary-text: #525866;
-  --fcom-text-link: #2271b1;
-  --fcom-text-off: #959595;
-  --fcom-primary-bg: #ffffff;
-  --fcom-secondary-bg: #f0f2f5;
-  --fcom-secondary-content-bg: #f0f3f5;
-  --fcom-active-bg: #f0f3f5;
-  --fcom-light-bg: #E1E4EA;
-  --fcom-primary-border: #e3e8ee;
-  --fcom-highlight-bg: #fffce3;
-  --fcom-primary-button: #2B2E33;
-  --fcom-primary-button-text: #ffffff;
+  // Colours
+  --fcom-primary-text: currentColor;
+  --fcom-secondary-text: color-mix(in srgb, currentColor 66%, transparent);
+  --fcom-text-off: color-mix(in srgb, currentColor 50%, transparent);
+  // The accent: links, focus, the highlight on a linked comment, the Author
+  // badge, Load more. Left as the text colour here; theme-link.js measures
+  // the colour the theme gives a link where the section is and uses that,
+  // unless the owner, the block or a theme has set this.
+  --fcom-text-link: currentColor;
+  --fcom-primary-border: color-mix(in srgb, currentColor 14%, transparent);
+  // The lines that join a reply to the comment it answers.
+  --fcom-thread-line: color-mix(in srgb, currentColor 24%, transparent);
+  --fcom-avatar-ring: color-mix(in srgb, currentColor 16%, transparent);
+  // The comment-shaped placeholders that stand in while comments load.
+  --fcom-placeholder: color-mix(in srgb, currentColor 10%, transparent);
+  // Fields, code, the hover under an action.
+  --fcom-secondary-content-bg: color-mix(in srgb, currentColor 5%, transparent);
+  --fcom-active-bg: color-mix(in srgb, currentColor 8%, transparent);
+  // The comment a link pointed at: the ring round its avatar and the arrow
+  // over it are --fcom-highlight-bar, which is not declared here but read
+  // with the accent as its fallback. Declared here as var(--fcom-text-link)
+  // it was worked out once, at :root, so an accent set lower down - on the
+  // section by the block, by theme-link.js or by the owner - never reached
+  // the ring. Set it anywhere to give the ring a colour of its own.
+  // A background read as a stray card wherever the accent is the text
+  // colour; it is still here for a theme that wants one.
+  --fcom-highlight-bg: transparent;
+  --fcom-code-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --fcom-primary-button: color-mix(in srgb, currentColor 10%, transparent);
+  --fcom-primary-button-text: currentColor;
+  --fcom-error: #d63638;
+
+  // The section's own background: none, whatever the theme paints its
+  // comment section with. A theme that wants a card sets this.
+  --fcom-primary-bg: transparent;
+  // Kept for themes that set them; nothing paints with them any more.
+  --fcom-secondary-bg: transparent;
+  --fcom-light-bg: transparent;
+
+  // Type: the theme's own faces. The monospace is the reader's own stack,
+  // never a webfont.
+  --fcom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fcom-font-size-sm: 0.8em;
+  // em, never rem: some themes set the page root to 10px (Twenty Twenty,
+  // ColorMag), so 0.9rem was 9px there.
+  --fcom-font-size-base: 0.95em;
+  --fcom-font-size-title: 1.3em;
+
+  // Sizes
+  // Every avatar, replies included. A theme that wants replies smaller sets
+  // --fcom-avatar-size-reply; unset, replies follow this wherever it is set.
+  --fcom-avatar-size: 36px;
+  // A button of the formatting toolbar, square.
+  --fcom-tool-size: 2em;
+  // How much of a long comment, and of a long code block, shows before
+  // "Show more". lh is a line of the thing itself.
+  --fcom-comment-max-height: 12lh;
+  --fcom-code-max-height: 12lh;
+  --fcom-gap: 12px;
+  // The least room between the section's content and the window's edge,
+  // added only where the theme leaves less (edge-gap.js). 0 switches it off.
+  --fcom-edge-gap: 16px;
+  // Between one conversation and the next, above and below the hairline.
+  --fcom-comment-spacing: 12px;
+  --fcom-thread-gap: 12px;
+  --fcom-thread-width: 1.5px;
+  --fcom-thread-radius: 10px;
+  --fcom-radius: 8px;
+  --fcom-radius-full: 50%;
 
   // Spacing
   --fcom-spacing-xs: 5px;
@@ -23,247 +88,777 @@
   --fcom-spacing-xl: 30px;
   --fcom-spacing-2xl: 40px;
 
-  // Sizing
-  --fcom-avatar-size: 54px;
-  --fcom-avatar-size-mobile: 24px;
-  --fcom-child-indent: 60px;
-  --fcom-child-indent-mobile: 15px;
-
-  // Typography
-  --fcom-font-size-sm: 80%;
-  --fcom-font-size-base: 14px;
-  --fcom-font-size-title: 28px;
-
-  // Border radius
-  --fcom-radius: 4px;
-  --fcom-radius-full: 50%;
+  // Room left above a comment a link lands on, so a sticky header (or the
+  // admin bar, which core measures for us) does not cover it.
+  --fcom-scroll-offset: calc(var(--wp-admin--admin-bar--height, 0px) + 24px);
 }
 
-// Mixins
 @mixin mobile {
   @media (max-width: 769px) {
     @content;
   }
 }
 
-// Base styles
+@include mobile {
+  :root {
+    --fcom-avatar-size: 32px;
+    --fcom-gap: 10px;
+  }
+}
+
+.fluent_comments_wrap {
+  color: var(--fcom-primary-text);
+
+  :focus-visible {
+    outline: 2px solid var(--fcom-text-link);
+    outline-offset: 2px;
+  }
+}
+
+.flc_comments-title {
+  margin: 0 0 var(--fcom-spacing-lg);
+  font-size: var(--fcom-font-size-title);
+  line-height: 1.3;
+  color: var(--fcom-primary-text);
+}
+
+// The title, and on its right who is signed in: their photo and name, once
+// the session has said who that is. No Log out: one stray click from it
+// lost a reply, and the toolbar and wp-admin both have one. The comment box under it has
+// no photo of its own and takes the full width.
+.flc_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--fcom-spacing-md);
+  row-gap: var(--fcom-spacing-xs);
+  margin: 0 0 var(--fcom-spacing-lg);
+
+  > .flc_comments-title {
+    margin: 0;
+  }
+}
+
+// Over a comment box the row is the box's own title bar: a shade deeper
+// than the box, joined to its top, one outline round the two - which takes
+// the accent with the box when it has focus. Anywhere else (comments closed,
+// login required) it stays a plain title.
+.flc_head:has(+ .fluent_comments_form > .flc_respond) {
+  container-type: inline-size;
+  margin-bottom: 0;
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--fcom-primary-border);
+  border-bottom: 0;
+  border-radius: calc(var(--fcom-radius) + 4px) calc(var(--fcom-radius) + 4px) 0 0;
+  background: var(--fcom-active-bg);
+
+  // The count and the name, one size and one weight. On a narrow screen the
+  // two shrink together - by the bar's own width - rather than the name
+  // dropping to a line of its own.
+  > .flc_comments-title,
+  > .flc_account {
+    font-size: min(var(--fcom-font-size-title), 5.4cqi);
+  }
+
+  > .flc_comments-title,
+  > .flc_account .flc_account_name {
+    font-weight: 500;
+  }
+}
+
+.fluent_comments_wrap:has(> .fluent_comments_form textarea.flc_content_textarea:focus) > .flc_head {
+  border-color: color-mix(in srgb, var(--fcom-text-link) 55%, transparent);
+}
+
+.flc_account {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0 0 0 auto;
+  // The title's size, so the two ends of the row match; the photo is
+  // sized from it.
+  font-size: var(--fcom-font-size-title);
+  line-height: 1.3;
+  color: var(--fcom-secondary-text);
+
+  .flc_account_avatar {
+    display: block;
+    box-sizing: border-box;
+    width: 1.7em;
+    height: 1.7em;
+    margin: 0;
+    border: 0;
+    border-radius: var(--fcom-radius-full);
+    object-fit: cover;
+    // The ring every avatar in the section has - drawn from the text
+    // colour, so from the comments' text colour, not this row's softer one.
+    color: var(--fcom-primary-text);
+    outline: 1.5px solid var(--fcom-avatar-ring);
+    outline-offset: 2px;
+  }
+
+  .flc_account_name {
+    font-weight: 600;
+    color: var(--fcom-author-name, var(--fcom-text-link));
+  }
+
+}
+
+// Lists
 .flc_comment-list {
   margin: 0;
   padding: 0;
   list-style: none;
-
-  .flc_textarea .flc_comment {
-    margin-bottom: var(--fcom-spacing-lg);
-  }
-
-  .flc_comment {
-    display: block;
-    margin-bottom: var(--fcom-spacing-xl);
-
-    > article.flc_body {
-      position: relative;
-
-      .flc_comment-content {
-        margin-bottom: 0;
-        padding-top: 0.5em;
-
-        p {
-          margin-bottom: var(--fcom-spacing-xs);
-
-          &:last-child {
-            margin-bottom: 0;
-            margin-block-end: 0;
-          }
-
-          &:first-child {
-            margin-top: 0;
-            margin-block-start: 0;
-          }
-        }
-      }
-    }
-  }
+  transition: opacity 0.2s;
 }
 
-// Comment form respond area
-.flc_respond {
-  margin: 0 auto var(--fcom-spacing-2xl);
-
-  h3 {
-    padding: 0;
-    margin: var(--fcom-spacing-md) 0;
-    display: block;
-    font-size: var(--fcom-font-size-base);
-  }
-
-  .flc_submit {
-    margin-top: var(--fcom-spacing-lg);
-  }
+// One conversation: a top-level comment and everything under it, a hairline
+// between each.
+.flc_comment-list:not(.flc_child_comments) > li.flc_comment {
+  margin: 0;
+  padding: var(--fcom-comment-spacing) 0;
+  border-top: 1px solid var(--fcom-primary-border);
 }
 
-// Comment body layout
+// Under the Newest / Oldest bar, whose line is already there.
+.flc_sort + .flc_comment-list > li.flc_comment:first-child {
+  border-top: 0;
+}
+
+li.flc_comment {
+  --_av: var(--fcom-avatar-size);
+  display: block;
+  position: relative;
+  margin: 0;
+}
+
+// A comment: avatar on the left, the rest beside it.
 .flc_body {
   display: flex;
-  align-items: flex-start;
-  column-gap: var(--fcom-spacing-sm);
-
-  @include mobile {
-    column-gap: 7px;
-  }
+  align-items: stretch;
+  column-gap: var(--fcom-gap);
 
   .flc_comment__details {
-    flex: 1 auto;
+    flex: 1 1 auto;
     min-width: 0;
+    scroll-margin-top: var(--fcom-scroll-offset);
+
+    // The comment a link pointed at - get_comment_link(), a reply email, the
+    // wp-admin View link. .flc_targeted is the same thing for a comment the
+    // app had to load or re-create after the browser resolved the link. A
+    // spread shadow paints past the text without moving anything.
+    // Room over it for the arrow, without moving anything: some themes
+    // (Astra, Kadence) scroll every #link flush to the top themselves,
+    // ignoring scroll-margin, which cut the arrow off.
+    &:target,
+    &.flc_targeted {
+      margin-top: -14px;
+      padding-top: 14px;
+    }
+
+    &:target > .crayons-card,
+    &.flc_targeted > .crayons-card {
+      border-radius: 2px;
+      background: var(--fcom-highlight-bg);
+      box-shadow: 0 0 0 8px var(--fcom-highlight-bg);
+    }
   }
 
+  // Was a boxed card; now only the text, with the theme's own size.
   .crayons-card {
-    border-radius: var(--fcom-radius);
-    background: var(--fcom-secondary-content-bg);
-    color: var(--fcom-primary-text);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
     overflow-wrap: anywhere;
-    padding: var(--fcom-spacing-md);
+  }
+}
 
-    @include mobile {
-      padding: 7px;
-    }
+.flc_avatar {
+  flex: 0 0 var(--_av);
+  position: relative;
+}
 
-    time {
-      color: var(--fcom-text-off);
-      font-size: var(--fcom-font-size-sm);
-    }
+.flc_comment_author {
+  width: var(--_av, var(--fcom-avatar-size));
 
-    .comment__header {
-      line-height: 100%;
-
-      a {
-        text-decoration: none;
-        color: var(--fcom-primary-text);
-      }
-    }
+  img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    margin: 0;
+    border: 0;
+    border-radius: var(--fcom-radius-full);
+    // A ring set off by a hair of the page itself, whatever colour that is.
+    outline: 1.5px solid var(--fcom-avatar-ring);
+    outline-offset: 2px;
   }
 
-  .comment_footer {
-    margin-top: var(--fcom-spacing-sm);
-    display: flex;
-    align-items: center;
-    line-height: 100%;
+  // Under a photo, which covers them; where there is none they are the
+  // picture (Gravatar answers d=blank with a transparent image).
+  &:has(> .flc_monogram) {
+    position: relative;
 
-    a {
-      padding: 3px 7px;
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-      color: var(--fcom-text-link);
-      cursor: pointer;
-      font-size: var(--fcom-font-size-sm);
-
-      &:hover {
-        background-color: var(--fcom-active-bg);
-        border-color: transparent;
-        box-shadow: none;
-        color: var(--fcom-primary-text);
-      }
+    > img {
+      position: absolute;
+      inset: 0;
     }
   }
 }
 
-// Avatar styling
-.flc_comment_author {
-  width: var(--fcom-avatar-size);
+// A person with no photo: their initials, in a colour of their own - the
+// accent turned round the colour wheel by their name's --_hue, kept light
+// enough or dark enough to read, so every one of them stays in the theme's
+// family in light mode and dark. Without relative colours, the accent.
+.flc_monogram {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border-radius: var(--fcom-radius-full);
+  outline: 1.5px solid var(--fcom-avatar-ring);
+  outline-offset: 2px;
+  color: var(--fcom-text-link);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: calc(var(--_av, var(--fcom-avatar-size)) * 0.38);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  user-select: none;
 
-  @include mobile {
-    width: var(--fcom-avatar-size-mobile);
+  @supports (color: oklch(from red l c h)) {
+    color: oklch(from var(--fcom-text-link) clamp(0.52, l, 0.78) max(c, 0.1) calc(h + var(--_hue, 0)));
+  }
+}
+
+// The comment a link pointed at: its avatar's ring, drawn in the accent
+// all the way round, with a very small arrow over it so it is seen. It is the
+// ring, so it needs no room beside the avatar and the thread lines are
+// untouched.
+.flc_body:has(> .flc_comment__details:is(:target, .flc_targeted)) > .flc_avatar > .flc_comment_author {
+  position: relative;
+
+  img {
+    outline: 2px solid var(--fcom-highlight-bar, var(--fcom-text-link));
+  }
+
+  // 7px across, 4px tall, pointing down at the avatar from 3px above its
+  // ring (outline-offset 2px, then the 2px ring).
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    width: 7px;
+    height: 4px;
+    margin-left: -3.5px;
+    background: var(--fcom-highlight-bar, var(--fcom-text-link));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+  }
+}
+
+// Name, badges, when.
+.comment__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
+  line-height: 1.25;
+
+  // Every name in the accent, as Disqus has them; the post's author is
+  // told apart by the badge beside it.
+  .fn {
+    font-weight: 600;
+    color: var(--fcom-author-name, var(--fcom-text-link));
+  }
+
+  // The time is the comment's link, as in WordPress and Disqus; the full
+  // date shows on hover.
+  .flc_permalink {
+    color: var(--fcom-text-off);
+    text-decoration: none;
+    box-shadow: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--fcom-secondary-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .flc_dot {
+    color: var(--fcom-text-off);
+    font-size: 0.7em;
+  }
+
+  // Its colour is the link's, so the hover reaches it.
+  time {
+    font-family: var(--fcom-font-mono);
+    font-size: var(--fcom-font-size-sm);
+    color: inherit;
+  }
+
+  // "→ Name" on a reply listed above the depth it was stored at.
+  .flc_reply_to {
+    color: var(--fcom-secondary-text);
+    font-size: 0.88em;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--fcom-text-link);
+    }
+  }
+
+  .flc_reply_to_arrow {
+    margin-right: 0.3em;
+  }
+
+  // "Author", on a comment from the post author's account.
+  .flc_badge {
+    padding: 0 0.55em;
+    border: 1px solid color-mix(in srgb, var(--fcom-text-link) 45%, transparent);
+    border-radius: 999px;
+    color: var(--fcom-text-link);
+    font-size: 0.72em;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+}
+
+// What the comment says. Everything a comment can hold, not only
+// paragraphs: left to the theme, a code block was whatever its post styles
+// happened to do - often a full-width dark slab, or nothing.
+.flc_comment-content {
+  margin: 0.15em 0 0;
+  padding: 0;
+  // The theme's own line height, but never tighter than 1.4. Some themes set
+  // the body to 1 and space only their own content areas (Twenty Twelve), so
+  // comments inherited lines set solid. 1lh is the line height inherited
+  // from the parent; a browser without lh skips this and keeps the theme's.
+  line-height: max(1.4em, 1lh);
+
+  a {
+    color: var(--fcom-text-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--fcom-font-mono);
+    font-size: 0.88em;
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    background: var(--fcom-code-bg);
+  }
+
+  pre {
+    margin: var(--fcom-spacing-sm) 0;
+    padding: var(--fcom-spacing-sm) var(--fcom-spacing-md);
+    overflow-x: auto;
+    border-radius: var(--fcom-radius);
+    background: var(--fcom-code-bg);
+    font-family: var(--fcom-font-mono);
+    font-size: 0.85em;
+    line-height: 1.5;
+    white-space: pre;
+    // The text around it breaks long words anywhere; code scrolls instead.
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+    // Long code is capped here, in the server's markup and the app's alike,
+    // so nothing moves when resources/js/fold-code.js runs. Until it does,
+    // the block scrolls; then it is folded behind "Show more", or opened if
+    // only a line or two was cut off.
+    max-height: var(--fcom-code-max-height);
+    overflow-y: auto;
+
+    code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+    }
+
+    // Faded out rather than cut off, by fading the block itself: there is
+    // no background colour of ours to fade it into.
+    &.flc_code_folded {
+      overflow-y: hidden;
+      // Fully gone by the last two lines, where the button sits.
+      mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 7em), transparent calc(100% - 2.2em));
+    }
+
+    &.flc_code_open {
+      max-height: none;
+    }
+  }
+
+  blockquote {
+    margin: var(--fcom-spacing-sm) 0;
+    padding: 0 0 0 var(--fcom-spacing-md);
+    border-left: 3px solid var(--fcom-primary-border);
+    color: var(--fcom-secondary-text);
+    font-style: normal;
+  }
+
+  ul,
+  ol {
+    margin: var(--fcom-spacing-xs) 0 var(--fcom-spacing-sm);
+    padding-left: 1.4em;
+  }
+
+  li {
+    margin: 2px 0;
   }
 
   img {
-    box-sizing: border-box;
-    border: 5px solid var(--fcom-primary-border);
-    border-radius: var(--fcom-radius-full);
     max-width: 100%;
+    height: auto;
+  }
+
+  p {
+    margin: 0 0 0.6em;
+
+    &:last-child {
+      margin-bottom: 0;
+      margin-block-end: 0;
+    }
+
+    &:first-child {
+      margin-top: 0;
+      margin-block-start: 0;
+    }
   }
 }
 
-// Comment form wrapper
+// Long comments: capped here, in the server's markup and the app's alike,
+// when the section asks for it (the "Fold long comments" setting), so
+// nothing moves when resources/js/fold-code.js runs. It then folds them
+// behind "Show more", or opens one cut off by only a line or two. Before it
+// runs a long one scrolls inside its box, as long code does.
+[data-fold-long] .flc_comment-content {
+  max-height: var(--fcom-comment-max-height);
+  overflow-y: auto;
+
+  &.flc_comment_folded {
+    // Where fold-code.js moved the fold so it does not end on a sliver of
+    // a code block.
+    max-height: var(--_fold-at, var(--fcom-comment-max-height));
+    overflow-y: hidden;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 7em), transparent calc(100% - 2.2em));
+  }
+
+  &.flc_comment_open {
+    max-height: none;
+  }
+}
+
+// Newest / Oldest, above the list: plain words, the one in use underlined.
+.flc_sort {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--fcom-spacing-md);
+  margin-top: var(--fcom-spacing-md);
+  border-bottom: 1px solid var(--fcom-primary-border);
+}
+
+// A comment that is not shown (held, spam, trash), standing in for the
+// approved replies under it. Its avatar is an empty dashed circle, so the
+// thread line still hangs from where it was.
+.flc_comment_hidden > .flc_body {
+  > .flc_avatar > .flc_comment_author {
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    border: 1px dashed var(--fcom-primary-border);
+    border-radius: var(--fcom-radius-full);
+  }
+
+  > .flc_comment__details {
+    display: flex;
+    align-items: center;
+    min-height: var(--_av, 0);
+  }
+}
+
+// While comments load: comment-shaped placeholders where they will be,
+// pulsing one after another. A comment's spacing and hairline, so what
+// arrives lands where they stood.
+.flc_placeholder_item {
+  --_w1: 28%;
+  --_w2: 94%;
+  --_w3: 62%;
+  display: flex;
+  column-gap: var(--fcom-gap);
+  padding: var(--fcom-comment-spacing) 0;
+  border-top: 1px solid var(--fcom-primary-border);
+  animation: flc_pulse 1.6s ease-in-out infinite;
+
+  &:nth-child(2) {
+    --_w1: 20%;
+    --_w2: 100%;
+    --_w3: 76%;
+    animation-delay: 0.2s;
+  }
+
+  &:nth-child(3) {
+    --_w1: 34%;
+    --_w2: 86%;
+    --_w3: 44%;
+    animation-delay: 0.4s;
+  }
+}
+
+.flc_placeholder_avatar {
+  flex: 0 0 var(--fcom-avatar-size);
+  height: var(--fcom-avatar-size);
+  border-radius: var(--fcom-radius-full);
+  background: var(--fcom-placeholder);
+}
+
+.flc_placeholder_text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 0.2em;
+}
+
+// The name, then two lines of text.
+.flc_placeholder_line {
+  width: var(--_w2);
+  height: 0.7em;
+  margin-top: 0.7em;
+  border-radius: 0.35em;
+  background: var(--fcom-placeholder);
+
+  &:first-child {
+    width: var(--_w1);
+    margin-top: 0;
+  }
+
+  &:last-child {
+    width: var(--_w3);
+  }
+}
+
+@keyframes flc_pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flc_placeholder_item {
+    animation: none;
+  }
+}
+
+// A re-sort on its way: the list stays put, dimmed, until it arrives.
+.flc_comment-list[aria-busy='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.flc_hidden_note {
+  margin: 0;
+  color: var(--fcom-text-off);
+  font-size: var(--fcom-font-size-sm);
+  font-style: italic;
+}
+
+// Reply, under the text.
+.comment_footer {
+  display: flex;
+  align-items: center;
+  margin-top: 0.1em;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    margin-left: -0.5em;
+    padding: 0.1em 0.5em;
+    border-radius: 6px;
+    color: var(--fcom-secondary-text);
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--fcom-active-bg);
+      color: var(--fcom-primary-text);
+    }
+  }
+
+  svg {
+    width: 1.35em;
+    height: 1.35em;
+    flex: none;
+  }
+}
+
+// Replies. The line leaves the parent's avatar, runs down beside it, and
+// bends into each reply's avatar - and into a reply form, when one is open.
+// --_x is how far left of a reply that line runs: half the parent's avatar
+// and the gap, worked out here, where --_av is still the parent's.
+.flc_child_comments {
+  --_x: calc(var(--_av) / 2 + var(--fcom-gap));
+  padding-left: calc(var(--_av) + var(--fcom-gap));
+
+  > li.flc_comment {
+    --_av: var(--fcom-avatar-size-reply, var(--fcom-avatar-size));
+    margin-top: var(--fcom-thread-gap);
+  }
+}
+
+li.flc_comment:has(> .flc_child_comments > li, > .flc_child_form) > .flc_body > .flc_avatar::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--_av) + 6px);
+  bottom: 0;
+  left: calc(50% - var(--fcom-thread-width) / 2);
+  border-left: var(--fcom-thread-width) solid var(--fcom-thread-line);
+}
+
+.flc_child_comments > li.flc_comment,
+.flc_child_form {
+  // The line down to this reply, from the one above it (or the parent).
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--fcom-thread-gap));
+    bottom: 0;
+    left: calc(-1 * var(--_x) - var(--fcom-thread-width) / 2);
+    border-left: var(--fcom-thread-width) solid var(--fcom-thread-line);
+  }
+
+  // The bend into its avatar.
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--_av) / 2 - var(--fcom-thread-radius));
+    left: calc(-1 * var(--_x) - var(--fcom-thread-width) / 2);
+    width: calc(var(--_x) - 6px);
+    height: var(--fcom-thread-radius);
+    border: 0 solid var(--fcom-thread-line);
+    border-width: 0 0 var(--fcom-thread-width) var(--fcom-thread-width);
+    border-bottom-left-radius: var(--fcom-thread-radius);
+  }
+}
+
+// The last one only reaches its own bend. Not when a reply form is open
+// below it: the line goes on to that.
+.flc_child_comments > li.flc_comment:last-child::before,
+.flc_child_form::before {
+  bottom: auto;
+  height: calc(var(--fcom-thread-gap) + var(--_av) / 2 - var(--fcom-thread-radius));
+}
+
+li.flc_comment:has(> .flc_child_form) > .flc_child_comments > li.flc_comment:last-child::before {
+  bottom: 0;
+  height: auto;
+}
+
+// No avatars: the line keeps a narrow column of its own.
+li.flc_comment:not(:has(> .flc_body > .flc_avatar)) {
+  --_av: 14px;
+}
+
+.flc_child_form {
+  --_x: calc(var(--_av) / 2 + var(--fcom-gap));
+  position: relative;
+  margin: var(--fcom-thread-gap) 0 0 calc(var(--_av) + var(--fcom-gap));
+
+  .flc_comment_wrap {
+    --_av: var(--fcom-avatar-size-reply, var(--fcom-avatar-size));
+  }
+
+  &::after {
+    top: calc(var(--fcom-avatar-size-reply, var(--fcom-avatar-size)) / 2 - var(--fcom-thread-radius));
+  }
+
+  &::before {
+    height: calc(var(--fcom-thread-gap) + var(--fcom-avatar-size-reply, var(--fcom-avatar-size)) / 2 - var(--fcom-thread-radius));
+  }
+}
+
+// The form
+.flc_respond {
+  margin: 0 0 var(--fcom-spacing-lg);
+
+  h3 {
+    display: block;
+    margin: var(--fcom-spacing-md) 0;
+    padding: 0;
+    font-size: var(--fcom-font-size-base);
+  }
+
+  // The formatting toolbar and the button, one row; the button wraps under
+  // the toolbar, still on the right, only where both will not fit.
+  .flc_form_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fcom-spacing-xs) var(--fcom-spacing-sm);
+    margin-top: var(--fcom-spacing-sm);
+  }
+
+  .flc_submit {
+    margin-left: auto;
+  }
+}
+
 .flc_comment_wrap {
   display: flex;
   align-items: flex-start;
-  column-gap: var(--fcom-spacing-sm);
+  column-gap: var(--fcom-gap);
 
   * {
     box-sizing: border-box;
   }
 
+  .flc_author_placeholder {
+    flex: none;
+  }
+
   .flc_comment_form {
-    flex: 1 auto;
+    flex: 1 1 auto;
     min-width: 0;
   }
 }
 
-// Active textarea state
+.flc_content_textarea {
+  height: auto;
+  min-height: calc(var(--fcom-avatar-size) + 2px);
+  resize: none;
+}
+
+// The box at the top has no photo beside it to match, so it rests a little
+// taller - room enough to read as a box to write in. Opened, it grows as
+// every form does (.flc_text_active).
+.fluent_comments_wrap > .fluent_comments_form .flc_content_textarea:not(.flc_text_active) {
+  min-height: calc(4.2em + 2px);
+}
+
+// Once it is open
 .flc_text_active {
   resize: vertical;
   overflow: auto;
-  min-height: 50px;
+  min-height: 84px;
   max-height: 300px;
 }
 
-// Error messages
-.flc_error {
-  margin: var(--fcom-spacing-sm) 0 !important;
-  background: var(--fcom-highlight-bg);
-  padding: var(--fcom-spacing-sm) var(--fcom-spacing-md);
-}
-
-// Held for moderation, and anything else that is not an error
-.flc_notice {
-  margin: var(--fcom-spacing-sm) 0 !important;
-  background: var(--fcom-secondary-content-bg);
-  padding: var(--fcom-spacing-sm) var(--fcom-spacing-md);
-}
-
-// Child comments indentation
-.flc_comment-list.flc_child_comments {
-  margin-left: var(--fcom-child-indent);
-  margin-top: var(--fcom-spacing-lg);
-
-  @include mobile {
-    margin-left: var(--fcom-child-indent-mobile);
-  }
-}
-
-// Child comment form
-.flc_child_form {
-  margin-left: calc(var(--fcom-child-indent) + 4px);
-  margin-top: var(--fcom-spacing-lg);
-
-  @include mobile {
-    margin-left: var(--fcom-child-indent-mobile);
-  }
-}
-
-// Person form fields (name, email)
+// Name and email
 .flc_row.flc_person_form_fields {
   display: flex;
-  column-gap: var(--fcom-spacing-md);
-  margin: var(--fcom-spacing-sm) 0 var(--fcom-spacing-md);
+  column-gap: var(--fcom-spacing-sm);
+  margin: var(--fcom-spacing-sm) 0 0;
 
   @include mobile {
     flex-direction: column;
-  }
-
-  label {
-    font-weight: 500;
-  }
-
-  input {
-    flex: 1;
-    padding: 7px var(--fcom-spacing-sm);
-
-    @include mobile {
-      width: 100%;
-      margin-bottom: var(--fcom-spacing-sm);
-    }
+    row-gap: var(--fcom-spacing-sm);
   }
 
   .flc_form_field {
@@ -271,57 +866,386 @@
     display: flex;
     align-items: center;
     column-gap: var(--fcom-spacing-xs);
+  }
+}
 
-    @include mobile {
-      flex-direction: column;
-      align-items: flex-start;
+// The form, its fields and buttons, written to beat the theme. Themes style
+// every textarea, input and button on the page - Twenty Twenty-One's dark
+// mode paints fields near-white (.is-dark-theme .site textarea), Twenty
+// Twenty sets buttons in uppercase - and older ones style core's comment
+// form by its ids, which this section carries too: Twenty Eleven's
+// `#respond textarea` gave the box a grey panel, white fields and text
+// pushed 80px in. An id beats any number of classes, so this scope carries
+// one. :is() weighs as much as its weightiest argument, so every section on
+// the page gets the id's weight, not only the first, which is the one that
+// is #comments. Every property a theme is known to set is set here, so
+// nothing of the theme's leaks in, and no !important.
+// Restyle these through the tokens, not by out-specifying this.
+:is(#comments, .fluent-comments-block) .fluent_comments_wrap {
+  // The section carries comments-area, the class themes size their comment
+  // section by (Twenty Fourteen's column, Twenty Nineteen's margins), and
+  // that is all it is borrowed for. A theme that paints that class as a
+  // card pads its own comments inside the card, not the card itself, so
+  // ours ran to the card's edges: on Astra, a white box with the text and
+  // code flush against both sides. So the section keeps the theme's width,
+  // margins and padding, and none of its paint. For a card, set
+  // --fcom-primary-bg.
+  background: var(--fcom-primary-bg);
+  box-shadow: none;
+
+  // The top level form is #respond, where "Leave a comment" links land, and
+  // a theme draws core's form box on that id. Ours has no box.
+  .fluent_comments_form {
+    float: none;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  // The section carries comments-area, and themes space out its children
+  // (Twenty Twenty-One: 30px above and below each), which put the list
+  // 30px under the Newest / Oldest bar it belongs to.
+  > .flc_sort {
+    margin-bottom: 0;
+  }
+
+  > .flc_sort + .flc_comment-list {
+    margin-top: 0;
+  }
+
+  // The same spacing would open a gap above the placeholders; they sit
+  // where the list will.
+  > .flc_placeholder {
+    margin: 0;
+  }
+
+  // A comment is an <article>, and themes style every article on the page
+  // as a post (Twenty Twelve: a double rule and 72px under each).
+  article.flc_body {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .flc_login_message p {
+    font-size: 1em;
+  }
+
+  .flc_error,
+  .flc_notice {
+    margin: var(--fcom-spacing-sm) 0;
+    padding: var(--fcom-spacing-sm) var(--fcom-spacing-md);
+    border-radius: var(--fcom-radius);
+    font-size: var(--fcom-font-size-base);
+  }
+
+  textarea.flc_content_textarea,
+  .flc_person_form_fields input.flc_input_text {
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.6em 0.85em;
+    border: 1px solid var(--fcom-primary-border);
+    border-radius: calc(var(--fcom-radius) + 4px);
+    background: var(--fcom-secondary-content-bg);
+    color: var(--fcom-primary-text);
+    font-family: inherit;
+    font-size: var(--fcom-font-size-base);
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-indent: 0;
+    text-transform: none;
+    box-shadow: none;
+    outline: none;
+
+    &::placeholder {
+      color: var(--fcom-text-off);
+      opacity: 1;
+      font-size: inherit;
+    }
+
+    &:focus {
+      border-color: color-mix(in srgb, var(--fcom-text-link) 55%, transparent);
+      background: var(--fcom-secondary-content-bg);
+      box-shadow: none;
+      outline: none;
+    }
+  }
+
+  // Joined to the title bar over it (.flc_head): square top corners. Here,
+  // beside the rule it overrides, because this block outranks any other.
+  .flc_head:has(+ .fluent_comments_form > .flc_respond) + .fluent_comments_form textarea.flc_content_textarea {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .flc_person_form_fields input.flc_input_text {
+    height: auto;
+    min-height: 0;
+  }
+
+  // .fn is core's commenter-name class, kept for microformats - and themes
+  // size it for their own comment list (ColorMag: 1.8em).
+  .comment__header .fn {
+    font-family: inherit;
+    font-size: 1em;
+    font-style: normal;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  button.flc_button {
+    appearance: none;
+    display: inline-block;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0.55em 1.15em;
+    border: 0;
+    border-radius: var(--fcom-radius);
+    background: var(--fcom-primary-button);
+    color: var(--fcom-primary-button-text);
+    font-family: inherit;
+    font-size: var(--fcom-font-size-base);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+
+    // Whatever the button's colours, a little of its own text colour over
+    // them reads as pressed-in.
+    &:hover,
+    &:focus {
+      background: var(--fcom-primary-button);
+      color: var(--fcom-primary-button-text);
+      text-decoration: none;
+      box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 9%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+
+  // The formatting toolbar under the comment box: icons in the text's own
+  // quieter colour, our shape whatever the theme does to buttons.
+  .flc_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0;
+  }
+
+  button.flc_tool {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--fcom-tool-size);
+    height: var(--fcom-tool-size);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--fcom-secondary-text);
+    font: inherit;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+
+    svg {
+      display: block;
+      width: 55%;
+      height: 55%;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--fcom-active-bg);
+      color: var(--fcom-primary-text);
+      box-shadow: none;
+    }
+  }
+
+  // Under a folded code block: a small pill set into the fade, a hairline
+  // either side of it.
+  .flc_code_more {
+    display: flex;
+    align-items: center;
+    gap: var(--fcom-spacing-sm);
+    margin: -2.4em 0 var(--fcom-spacing-sm);
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1 1 0;
+      border-top: 1px solid var(--fcom-primary-border);
+    }
+
+    // Open: below the code.
+    &.flc_code_more_open {
+      margin-top: calc(var(--fcom-spacing-xs) - var(--fcom-spacing-sm));
+    }
+  }
+
+  // Below an opened comment the last thing is a line of text, not a code
+  // block's bottom margin: pulled up, the pill sat on its descenders.
+  .flc_comment-content + .flc_code_more.flc_code_more_open {
+    margin-top: var(--fcom-spacing-xs);
+  }
+
+  // Theme button styles reach these too; reset as the other buttons are.
+  button.flc_sort_option {
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0.4em 0 0.5em;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--fcom-secondary-text);
+    font-family: inherit;
+    font-size: var(--fcom-font-size-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: none;
+      color: var(--fcom-primary-text);
+      box-shadow: none;
+    }
+
+    // The order in use is told by colour alone: the accent.
+    &[aria-pressed="true"] {
+      color: var(--fcom-text-link);
+    }
+  }
+
+  button.flc_code_toggle {
+    appearance: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    margin: 0;
+    padding: 0.35em 0.9em 0.35em 0.7em;
+    border: 1px solid var(--fcom-primary-border);
+    border-radius: 999px;
+    background: var(--fcom-secondary-content-bg);
+    color: var(--fcom-secondary-text);
+    font-family: inherit;
+    font-size: var(--fcom-font-size-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: none;
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+
+    svg {
+      display: block;
+      width: 1.1em;
+      height: 1.1em;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--fcom-thread-line);
+      background: var(--fcom-active-bg);
+      color: var(--fcom-primary-text);
+      box-shadow: none;
+    }
+
+    // Open: the chevron turns up.
+    &[aria-expanded="true"] {
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  // "Load more comments": the width of the section, outlined in the
+  // accent, which is the theme's text colour until a theme sets one.
+  .flc_load_more button.flc_button {
+    display: block;
+    width: 100%;
+    padding: 0.75em 1em;
+    border: 1px solid color-mix(in srgb, var(--fcom-text-link) 40%, transparent);
+    border-radius: calc(var(--fcom-radius) + 4px);
+    background: none;
+    color: var(--fcom-text-link);
+    font-size: var(--fcom-font-size-base);
+    font-weight: 600;
+
+    &:hover,
+    &:focus {
+      border-color: color-mix(in srgb, var(--fcom-text-link) 70%, transparent);
+      background: color-mix(in srgb, var(--fcom-text-link) 7%, transparent);
+      color: var(--fcom-text-link);
+      box-shadow: none;
     }
   }
 }
 
-// Comments title
-.flc_comments-title {
-  margin-bottom: var(--fcom-spacing-lg);
-  font-size: var(--fcom-font-size-title);
-  color: var(--fcom-text-link);
+.flc_error {
+  border-left: 3px solid var(--fcom-error);
+  background: color-mix(in srgb, var(--fcom-error) 9%, transparent);
 }
 
-// Comment textarea
-.flc_content_textarea {
-  padding: var(--fcom-spacing-sm);
-  border-color: var(--fcom-primary-border);
-  width: 100%;
-  height: auto;
+// Held for moderation, and anything else that is not an error
+.flc_notice {
   background: var(--fcom-secondary-content-bg);
-  color: var(--fcom-primary-text);
-
-  &::placeholder {
-    color: var(--fcom-text-off);
-  }
 }
 
-// Submit button
-button.flc_button {
-  display: inline-block;
-  border: none;
-  border-radius: var(--fcom-radius);
-  line-height: 100%;
-  font-weight: 700;
-  font-size: var(--fcom-font-size-base);
-  padding: var(--fcom-spacing-sm) var(--fcom-spacing-lg);
-  box-shadow: none;
-  cursor: pointer;
-  background: var(--fcom-primary-button);
-  color: var(--fcom-primary-button-text);
-
-  &:hover {
-    opacity: 0.9;
-  }
-}
-
-// Moderation notice
 p.comment-awaiting-moderation {
-  font-size: 90%;
+  color: var(--fcom-secondary-text);
+  font-size: 0.9em;
   font-style: italic;
 }
 
@@ -348,13 +1272,11 @@ p.comment-awaiting-moderation {
 }
 
 .flc_comments_closed {
+  margin-bottom: var(--fcom-spacing-lg);
   color: var(--fcom-secondary-text);
   font-style: italic;
-  margin-bottom: var(--fcom-spacing-lg);
 }
 
 .flc_load_more {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--fcom-spacing-lg);
+  padding-top: var(--fcom-spacing-sm);
 }

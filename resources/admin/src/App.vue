@@ -105,6 +105,7 @@ export default {
             menuItems: [
                 {route: 'settings', title: this.$t('Settings'), match: 'settings'},
                 {route: 'emails', title: this.$t('Emails'), match: 'emails'},
+                {route: 'import', title: this.$t('Import'), match: 'import'},
                 {route: 'about', title: this.$t('About'), match: 'about'}
             ]
         }

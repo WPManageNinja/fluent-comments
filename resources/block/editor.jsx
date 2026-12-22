@@ -10,7 +10,7 @@ import {
     TextControl,
     RangeControl,
 } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, _n } from '@wordpress/i18n';
 
 import './editor.scss';
 
@@ -57,7 +57,9 @@ const Edit = ({ attributes, setAttributes }) => {
     // The same string Frontend::getStrings() defaults to. Anything else
     // means the preview renders a title the front end never will, and the
     // .pot carries two msgids for one piece of copy.
-    const defaultTitleWithComments = __('Latest comments ({count})', 'fluent-comments');
+    // The preview shows three, so the plural.
+    /* translators: {count} is the number of comments on the post, replies included. */
+    const defaultTitleWithComments = _n('{count} Comment', '{count} Comments', 3, 'fluent-comments');
     const defaultTitleNoComments = __('Add your first comment to this post', 'fluent-comments');
 
     return (

@@ -23,5 +23,7 @@ if (!$post || post_password_required($post)) {
     return;
 }
 
+// themeContainer: in place of the theme's comments.php, so a theme can name
+// the class that file would have put around it (Frontend::themeContainerClass()).
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field in the renderer.
-echo \FluentComments\App\Services\Frontend::renderApp($post->ID);
+echo \FluentComments\App\Services\Frontend::renderApp($post->ID, ['themeContainer' => true]);

@@ -132,9 +132,13 @@ class AdminSettingsHandler
             'post_types' => array_values(array_unique(array_filter($postTypes, 'post_type_exists'))),
         ];
 
-        foreach (['reject_native_comments', 'email_on_comment_approval', 'email_on_reply', 'email_to_author'] as $key) {
+        foreach (['reject_native_comments', 'email_on_comment_approval', 'email_on_reply', 'email_to_author', 'match_post_width', 'fold_long_comments', 'comments_in_page', 'paginate_comments'] as $key) {
             $settings[$key] = (isset($raw[$key]) && $raw[$key] === 'yes') ? 'yes' : 'no';
         }
+
+        $perLoad = isset($raw['comments_per_load']) && is_numeric($raw['comments_per_load']) ? (int)$raw['comments_per_load'] : Helper::COMMENTS_PER_LOAD;
+        $settings['comments_per_load'] = min(100, max(10, $perLoad));
+        $settings['default_order'] = (isset($raw['default_order']) && $raw['default_order'] === 'oldest') ? 'oldest' : 'newest';
 
         update_option('_fluent_comments_settings', $settings);
 
@@ -152,9 +156,10 @@ class AdminSettingsHandler
     }
 
     /**
-     * Whether each enabled post type's template actually has our block or
-     * shortcode in it. Block themes only: on a classic theme we place the
-     * form ourselves and there is nothing to look for.
+     * Whether each enabled post type's template has somewhere for the section
+     * to go: WordPress's Comments block, our block or our shortcode. Block
+     * themes only: a classic theme hands us its comments template, and there
+     * is nothing to look for.
      *
      * The settings screen asks for this as it opens and again after a save,
      * and it is the only thing that asks. Resolving templates is a query
@@ -186,10 +191,10 @@ class AdminSettingsHandler
      * outcome this notice exists to prevent.
      *
      * Deliberately cheap - one autoloaded option and one user meta, no
-     * template scanning. Whether the block has actually been placed is the
-     * settings screen's Placement needed panel, which asks over ajax; that
-     * question costs a query and a walk over theme files and does not belong
-     * behind every page in wp-admin.
+     * template scanning. Whether a block theme's templates have anywhere for
+     * the section to go is the settings screen's Placement needed panel,
+     * which asks over ajax; that question costs a query and a walk over theme
+     * files and does not belong behind every page in wp-admin.
      *
      * @return void
      */
@@ -213,11 +218,6 @@ class AdminSettingsHandler
                 <strong><?php esc_html_e('FluentComments', 'fluent-comments'); ?>:</strong>
                 <?php esc_html_e('Thanks for installing! Nothing has been set up yet, so the defaults are running: FluentComments handles comments on posts, and comments posted through any other form are rejected as spam.', 'fluent-comments'); ?>
             </p>
-            <?php if (Helper::isBlockTheme()) : ?>
-                <p>
-                    <?php esc_html_e('You are on a block theme, so FluentComments does not place itself on your templates. Until you add the FluentComments block in the Site Editor or the [fluent_comments] shortcode, posts cannot take comments at all. The settings screen checks your templates and tells you where it is missing.', 'fluent-comments'); ?>
-                </p>
-            <?php endif; ?>
             <p>
                 <a class="button button-primary" href="<?php echo esc_url($settingsUrl); ?>">
                     <?php esc_html_e('Configure FluentComments', 'fluent-comments'); ?>

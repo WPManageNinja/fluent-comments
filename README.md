@@ -87,7 +87,7 @@ downgrade. admin-ajax authenticates by cookie alone.
 | --- | --- | --- |
 | `fluent_comment_session` | POST | Token, extension fields, identity |
 | `fluent_comment_post` | POST | Submit a comment |
-| `fluent_comment_list` | GET | "Load more" — page 1 is rendered into the document |
+| `fluent_comment_list` | GET | "Load more" and Newest / Oldest — `offset` is the last load's `next_offset`, `order` is `newest` or `oldest`; the first load is rendered into the document |
 
 These three carry no nonce; `SpamGuard` gates them instead. Admin endpoints under
 the `fluent-comments-admin-` prefix are logged-in only and do use a nonce plus
@@ -129,7 +129,7 @@ initialise themselves on the `fluent-comments:fields-rendered` event on
 | `fluent_comments/proxy_ip_headers` | — | Narrow which headers are trusted |
 | `fluent_comments/is_trusted_user` | `current_user_can('moderate_comments')` | Who bypasses the spam checks |
 | `fluent_comments/accepts_submission` | — | Final say on whether a submission is taken |
-| `fluent_comments/comments_per_page` | `comments_per_page` option | Comments per request |
+| `fluent_comments/comments_per_page` | Settings (`50`) | About how many comments one load shows, replies counted (whole conversations, so a load can run over) |
 | `fluent_comments/is_handling_comments` | computed | Whether the plugin renders the form for a post |
 | `fluent_comments/reject_native_comments` | computed | Per-post override for turning away foreign submissions |
 | `fluent_comments/frontend_vars` | — | The config payload handed to the JS app |

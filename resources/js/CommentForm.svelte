@@ -1,10 +1,14 @@
 <script>
+    import { onMount } from 'svelte';
     import { ajax, errorMessage } from './ajax';
-    import { getSession, invalidateSession, readHashedCookie, renderedLogin } from './session';
+    import { getSession, invalidateSession, pageSaysSignedIn, readHashedCookie, renderedLogin, tokenIsStale } from './session';
     import { identityError } from './validate.js';
     import { autosizeTextArea } from './autosize';
+    import FormatToolbar from './FormatToolbar.svelte';
 
-    let { documentId, threadId, willScroll, oncreated, showAvatar = true } = $props();
+    // anchorId: 'respond' on the page's first top level form, where "Leave
+    // a comment" links point. Field ids keep the formId prefix either way.
+    let { documentId, threadId, willScroll, oncreated, showAvatar = true, anchorId = '' } = $props();
 
     const vars = window.fluentCommentVars;
     const i18n = vars.i18n;
@@ -18,6 +22,7 @@
     let error = $state('');
     let notice = $state('');
     let resizeFrame = null;
+    let textareaEl = $state(null);
 
     // What the server rendered into the page about this visitor. A guess -
     // the page may have been cached for somebody else - but the right thing
@@ -79,8 +84,13 @@
     });
 
     function loadSession() {
-        if (token) {
+        if (token && !tokenIsStale(tokenIssuedAt, Date.now(), vars.token_max_age)) {
             return Promise.resolve();
+        }
+
+        if (token) {
+            token = null;
+            invalidateSession(documentId);
         }
 
         if (sessionRequest) {
@@ -126,6 +136,15 @@
     function prefetchSession() {
         loadSession();
     }
+
+    // A member's form should open as theirs - their photo, no name and email
+    // fields - not as the default until the mouse comes near. Only when the
+    // page says somebody is signed in; a reader still costs nothing.
+    onMount(() => {
+        if (pageSaysSignedIn()) {
+            loadSession();
+        }
+    });
 
     function handleOpen() {
         isOpen = true;
@@ -252,7 +271,7 @@
 </script>
 
 <div
-    id={formId}
+    id={anchorId || formId}
     class="fluent_comments_form"
     onpointerenter={prefetchSession}
     onpointerdown={prefetchSession}
@@ -280,12 +299,14 @@
                     <div class="flc_form_field flc_textarea">
                         <div class="flc_comment">
                             <textarea
+                                bind:this={textareaEl}
                                 class="flc_content_textarea"
                                 class:flc_text_active={isOpen}
                                 bind:value={form.content}
                                 oninput={resizeTextArea}
                                 onfocus={handleOpen}
                                 name="comment"
+                                rows="1"
                                 title={i18n.comment_placeholder}
                                 placeholder={i18n.comment_placeholder}
                             ></textarea>
@@ -342,10 +363,16 @@
                             <div class="flc_extra_fields" bind:this={fieldsEl}>{@html fieldsHtml}</div>
                         {/if}
 
-                        <div class="flc_submit">
-                            <button class="flc_button" disabled={isSubmitting} onclick={handleSubmit}>
-                                {isSubmitting ? i18n.submitting : i18n.submit}
-                            </button>
+                        <!-- One row: formatting on the left, the button on the
+                             right. A guest's name and email sit above it, so
+                             the button is still the last thing they reach. -->
+                        <div class="flc_form_actions">
+                            <FormatToolbar textarea={textareaEl} />
+                            <div class="flc_submit">
+                                <button class="flc_button" disabled={isSubmitting} onclick={handleSubmit}>
+                                    {isSubmitting ? i18n.submitting : i18n.submit}
+                                </button>
+                            </div>
                         </div>
                     {/if}
 

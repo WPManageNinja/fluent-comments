@@ -17,7 +17,9 @@ applyStoredTheme();
 const app = createApp(App);
 
 app.config.globalProperties.$notify = ElNotification;
-app.config.globalProperties.$confirm = ElMessageBox.confirm;
+// With the app's class: the box is put on the body, outside the app, where
+// the app's accent does not reach.
+app.config.globalProperties.$confirm = (message, title, options = {}) => ElMessageBox.confirm(message, title, {customClass: 'flc_message_box', ...options});
 app.use(ElLoading);
 
 const request = function (method, action, data = {}) {

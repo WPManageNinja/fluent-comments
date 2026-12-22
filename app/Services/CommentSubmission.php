@@ -147,7 +147,9 @@ class CommentSubmission
         // 'preprocess_comment', exactly as it would on a native submission.
         $commentData = [
             'comment_post_ID' => $postId,
-            'comment'         => isset($input['comment']) ? (string)$input['comment'] : '',
+            // ``` fences and `backticks` to <pre>/<code>, escaped, so code
+            // reads as typed. See CommentFormatting.
+            'comment'         => CommentFormatting::toHtml(isset($input['comment']) ? (string)$input['comment'] : ''),
             'comment_parent'  => $parentId,
             'author'          => isset($input['author']) ? (string)$input['author'] : '',
             'email'           => isset($input['email']) ? (string)$input['email'] : '',
@@ -189,6 +191,9 @@ class CommentSubmission
 
             add_filter('preprocess_comment', [self::class, 'stampAuthorIp'], PHP_INT_MAX);
 
+            // Core's comment filter strips <pre>, which a code block needs.
+            add_filter('wp_kses_allowed_html', [CommentFormatting::class, 'allowCodeBlocks'], 10, 2);
+
             self::$inFlight++;
 
             do_action('fluent_comments/before_process', $post);
@@ -198,6 +203,7 @@ class CommentSubmission
             self::$inFlight = max(0, self::$inFlight - 1);
 
             remove_filter('preprocess_comment', [self::class, 'stampAuthorIp'], PHP_INT_MAX);
+            remove_filter('wp_kses_allowed_html', [CommentFormatting::class, 'allowCodeBlocks'], 10);
 
             if ($hold) {
                 remove_filter('pre_comment_approved', [self::class, 'holdForModeration'], PHP_INT_MAX);
@@ -400,6 +406,18 @@ class CommentSubmission
             return new \WP_Error(
                 'require_valid_email',
                 __('Please enter a valid email address.', 'fluent-comments'),
+                ['status' => 400]
+            );
+        }
+
+        // An address that belongs to an account is that member's. Typed by
+        // anybody else it would put the member's photo (Gravatar goes by
+        // address) and their name on a comment they did not write. The
+        // member logs in; it is then their account that comments.
+        if (email_exists($email)) {
+            return new \WP_Error(
+                'flc_email_has_account',
+                __('This email belongs to an account. Log in to comment with it.', 'fluent-comments'),
                 ['status' => 400]
             );
         }

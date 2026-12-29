@@ -478,8 +478,9 @@ class DisqusImport
     {
         $lower = array_change_key_case($names, CASE_LOWER);
 
-        // Not inside code: there it is what somebody typed, to be copied.
-        $parts = preg_split('#(<pre\b.*?</pre>|<code\b.*?</code>)#is', (string)$html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        // Not inside code: there it is what somebody typed, to be copied. Nor
+        // inside a tag, where a quote in a name would end an attribute.
+        $parts = preg_split('#(<pre\b.*?</pre>|<code\b.*?</code>|' . CommentFormatting::TAG . ')#is', (string)$html, -1, PREG_SPLIT_DELIM_CAPTURE);
 
         foreach ($parts as $index => $part) {
             if ($index % 2) {

@@ -211,6 +211,11 @@ class CommentFormatting
     const CLOSES = '/^[\}\]\)]+[;,\)]*\s*$|^\?>\s*$/';
 
     /**
+     * A whole tag. A ">" inside a quoted attribute does not end it.
+     */
+    const TAG = '<[a-z/!](?:[^>"\']++|"[^"]*"|\'[^\']*\')*+>';
+
+    /**
      * Code that lost its code block, shown as code again.
      *
      * Disqus's WordPress sync - and plenty of plain comment forms - stored a
@@ -237,11 +242,29 @@ class CommentFormatting
             return $html;
         }
 
+        $tags = [];
+
         // Code that is already a code block is left exactly as it is.
-        $parts = preg_split('#(<pre\b[^>]*>.*?</pre>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('#(<pre\b[^>]*>.*?</pre>)#is', str_replace("\x00", '', $html), -1, PREG_SPLIT_DELIM_CAPTURE);
 
         foreach ($parts as $index => $part) {
             if ($index % 2) {
+                continue;
+            }
+
+            // An attribute can run over several lines, and those are not
+            // lines of the comment. Such a tag is set aside whole.
+            $part = preg_replace_callback('#' . self::TAG . '#i', function ($match) use (&$tags) {
+                if (strpos($match[0], "\n") === false) {
+                    return $match[0];
+                }
+
+                $tags[] = $match[0];
+
+                return "\x00" . (count($tags) - 1) . "\x00";
+            }, $part);
+
+            if ($part === null) {
                 continue;
             }
 
@@ -264,11 +287,15 @@ class CommentFormatting
 
         $html = implode('', $parts);
 
-        return preg_replace(
+        $html = preg_replace(
             '#<blockquote>\s*(<pre><code>(?:(?!</pre>).)*</code></pre>)\s*</blockquote>#s',
             '$1',
             $html
         );
+
+        return preg_replace_callback('/\x00(\d+)\x00/', function ($match) use ($tags) {
+            return $tags[(int)$match[1]];
+        }, $html);
     }
 
     /**
@@ -428,6 +455,9 @@ class CommentFormatting
      * Runs at display, so comments already stored, imported ones included,
      * get it too, and nothing stored changes.
      *
+     * WordPress's own parser reads the tag, never a pattern: a title is free
+     * text, and it can hold words that look like an attribute.
+     *
      * @param string $html Comment HTML, already through core's filters.
      * @param string $siteHost This site's host, from home_url().
      * @return string
@@ -441,39 +471,31 @@ class CommentFormatting
         }
 
         $site = self::bareHost($siteHost);
+        $tags = new \WP_HTML_Tag_Processor($html);
 
-        return preg_replace_callback('/(<a)\b([^>]*)>/i', function ($match) use ($site) {
-            $attrs = $match[2];
+        // In capitals: WordPress 6.5 finds <a> and <A> by 'A', only <a> by 'a'.
+        while ($tags->next_tag('A')) {
+            $url = $tags->get_attribute('href');
 
-            if (!preg_match('/\shref\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $href)) {
-                return $match[0];
+            if (!is_string($url)
+                || !preg_match('#^(?:https?:)?//([^/?\#:]+)#i', trim($url), $host)
+                || self::bareHost($host[1]) === $site
+            ) {
+                continue;
             }
 
-            $url = trim(html_entity_decode(isset($href[2]) ? $href[2] : $href[1], ENT_QUOTES));
+            $tags->set_attribute('target', '_blank');
 
-            if (!preg_match('#^(?:https?:)?//([^/?\#:]+)#i', $url, $host) || self::bareHost($host[1]) === $site) {
-                return $match[0];
+            $rel = $tags->get_attribute('rel');
+            $tokens = is_string($rel) ? preg_split('/\s+/', $rel, -1, PREG_SPLIT_NO_EMPTY) : [];
+
+            if (!in_array('noopener', array_map('strtolower', $tokens), true)) {
+                $tokens[] = 'noopener';
+                $tags->set_attribute('rel', implode(' ', $tokens));
             }
+        }
 
-            $target = '/(\s)target\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i';
-            $attrs = preg_match($target, $attrs)
-                ? preg_replace($target, '$1target="_blank"', $attrs, 1)
-                : $attrs . ' target="_blank"';
-
-            if (preg_match('/(\s)rel\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $rel)) {
-                $tokens = preg_split('/\s+/', trim(isset($rel[3]) ? $rel[3] : $rel[2]), -1, PREG_SPLIT_NO_EMPTY);
-
-                if (!in_array('noopener', array_map('strtolower', $tokens), true)) {
-                    $tokens[] = 'noopener';
-                }
-
-                $attrs = str_replace($rel[0], $rel[1] . 'rel="' . implode(' ', $tokens) . '"', $attrs);
-            } else {
-                $attrs .= ' rel="noopener"';
-            }
-
-            return $match[1] . $attrs . '>';
-        }, $html);
+        return $tags->get_updated_html();
     }
 
     /**

@@ -17,6 +17,7 @@
 
 define('ABSPATH', __DIR__);
 
+require_once __DIR__ . '/stubs/html-api.php';
 require_once __DIR__ . '/../app/Services/CommentFormatting.php';
 
 use FluentComments\App\Services\CommentFormatting;
@@ -231,32 +232,28 @@ echo "\nA link to another site opens in a new tab\n";
 
 function links($html)
 {
-    if (!method_exists(CommentFormatting::class, 'openOutgoingLinks')) {
-        return 'no such step';
-    }
-
     return CommentFormatting::openOutgoingLinks($html, 'site.test');
 }
 
 check(
     'what make_clickable() writes gets target and noopener, and keeps nofollow ugc',
-    links('see <a href="https://laravel.com/docs" rel="nofollow ugc">https://laravel.com/docs</a>') === 'see <a href="https://laravel.com/docs" rel="nofollow ugc noopener" target="_blank">https://laravel.com/docs</a>'
+    links('see <a href="https://laravel.com/docs" rel="nofollow ugc">https://laravel.com/docs</a>') === 'see <a target="_blank" href="https://laravel.com/docs" rel="nofollow ugc noopener">https://laravel.com/docs</a>'
 );
 check(
     'a link with no rel gets one',
-    links('<a href="http://example.com/">x</a>') === '<a href="http://example.com/" target="_blank" rel="noopener">x</a>'
+    links('<a href="http://example.com/">x</a>') === '<a rel="noopener" target="_blank" href="http://example.com/">x</a>'
 );
 check(
     'a target the commenter set is replaced',
-    links('<a target="_self" href="https://example.com">x</a>') === '<a target="_blank" href="https://example.com" rel="noopener">x</a>'
+    links('<a target="_self" href="https://example.com">x</a>') === '<a rel="noopener" target="_blank" href="https://example.com">x</a>'
 );
 check(
     'single quotes and capitals are read as well',
-    links("<A HREF='https://Example.com/a'>x</A>") === "<A HREF='https://Example.com/a' target=\"_blank\" rel=\"noopener\">x</A>"
+    links("<A HREF='https://Example.com/a'>x</A>") === "<A rel=\"noopener\" target=\"_blank\" HREF='https://Example.com/a'>x</A>"
 );
 check(
     'a link that starts with // is to another site too',
-    links('<a href="//cdn.example.com/x.js">x</a>') === '<a href="//cdn.example.com/x.js" target="_blank" rel="noopener">x</a>'
+    links('<a href="//cdn.example.com/x.js">x</a>') === '<a rel="noopener" target="_blank" href="//cdn.example.com/x.js">x</a>'
 );
 check(
     'every link in the comment, not only the first',
@@ -267,6 +264,47 @@ check(
 $own = '<a href="https://site.test/some-post/">post</a> <a href="https://www.site.test/x">www</a> <a href="/about">about</a> <a href="#comment-12">above</a> <a href="mailto:a@b.test">mail</a>';
 check('links to this site, its pages, a comment, or an email stay in the same tab', links($own) === $own);
 check('a comment with no links is left alone', links('<p>No links.</p>') === '<p>No links.</p>');
+
+echo "\nA title is text, whatever it says\n";
+
+/**
+ * The attributes a browser gives the first link.
+ */
+function attributes($html)
+{
+    $tags = new WP_HTML_Tag_Processor($html);
+    $tags->next_tag('a');
+    $names = $tags->get_attribute_names_with_prefix('');
+    sort($names);
+
+    return $names;
+}
+
+function titleOf($html)
+{
+    $tags = new WP_HTML_Tag_Processor($html);
+    $tags->next_tag('a');
+
+    return $tags->get_attribute('title');
+}
+
+foreach (['a target=b class=c d', "a rel='b' class=c d", 'a href=b class=c d'] as $title) {
+    $shown = links('<a href="https://example.com/" title="' . $title . '" rel="nofollow ugc">x</a>');
+    check("title \"$title\" stays the title", titleOf($shown) === $title);
+    check('and adds no attribute', attributes($shown) === ['href', 'rel', 'target', 'title']);
+}
+
+foreach (['https://example.com/', 'https://site.test/'] as $href) {
+    $tag = "<a href=\"$href\" title=\"x\n    a();\n    b();\nsee http://example.com/c/d=e now\">";
+    check("a title over several lines is not indented code ($href)", repair($tag . 'x</a>') === $tag . 'x</a>');
+    check('nor when real code follows it', repair($tag . "x</a>\n    \$a = 1;\n    \$b = 2;") === $tag . "x</a>\n<pre><code>\$a = 1;\n\$b = 2;</code></pre>");
+}
+
+$written = "<pre\n><code>\n    foo();\n    bar();\n</code></pre>";
+check('a code block whose tag runs over two lines is still a code block', repair($written) === $written);
+
+$long = '<a href="https://example.com/" title="' . str_repeat("a b='c' target=d\n    e();", 2500) . '">x</a>';
+check('a very long title is left alone too', repair($long) === $long);
 
 echo "\n<pre> is allowed into a comment, and only into a comment\n";
 

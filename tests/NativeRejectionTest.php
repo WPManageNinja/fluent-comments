@@ -83,6 +83,7 @@ function wp_die($message, $title = '', $args = [])
 require_once __DIR__ . '/../app/Helpers/Arr.php';
 require_once __DIR__ . '/../app/Services/Helper.php';
 require_once __DIR__ . '/stubs/services.php';
+require_once __DIR__ . '/stubs/html-api.php';
 require_once __DIR__ . '/../app/Services/CommentFormatting.php';
 require_once __DIR__ . '/../app/Services/DisqusImport.php';
 require_once __DIR__ . '/../app/Hooks/Handlers/CommentsHandler.php';

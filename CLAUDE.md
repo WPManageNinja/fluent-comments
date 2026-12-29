@@ -52,6 +52,12 @@ Composer autoloader; every PHP file is `require_once`d in `fluent-comments.php`.
 8. **A new script bundle must be listed in `Frontend::MODULE_HANDLES`**, or it is
    enqueued without `type="module"` and silently never boots.
 9. **Do not vendor Emogrifier. Do not add a webfont.**
+10. **Never search or replace a comment's HTML as one string at display.** That
+    runs after WordPress made it safe, and a `title` can hold what looks like an
+    attribute, a tag, a line of code or a mention: writing into one ends it early
+    and the rest runs as script for whoever moderates the comment. Go through
+    `CommentFormatting::splitTags()`: write in the text, or rebuild a tag from its
+    attributes, and leave alone what it cannot read.
 
 ## Backend
 

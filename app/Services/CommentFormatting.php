@@ -237,6 +237,15 @@ class CommentFormatting
             return $html;
         }
 
+        // A title can hold lines of its own, and they are not the comment's.
+        $lines = self::tagsOnOneLine($html);
+
+        if ($lines === null) {
+            return $html;
+        }
+
+        $html = $lines;
+
         // Code that is already a code block is left exactly as it is.
         $parts = preg_split('#(<pre\b[^>]*>.*?</pre>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
 
@@ -440,40 +449,166 @@ class CommentFormatting
             return $html;
         }
 
+        $parts = self::splitTags($html);
+
+        if ($parts === null) {
+            return $html;
+        }
+
         $site = self::bareHost($siteHost);
 
-        return preg_replace_callback('/(<a)\b([^>]*)>/i', function ($match) use ($site) {
-            $attrs = $match[2];
+        foreach ($parts as $index => $part) {
+            if ($index % 2 && preg_match('/^<a[ \t\n\f\r]/i', $part)) {
+                $parts[$index] = self::openInNewTab($part, $site);
+            }
+        }
 
-            if (!preg_match('/\shref\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $href)) {
-                return $match[0];
+        return implode('', $parts);
+    }
+
+    /**
+     * One <a ...> tag from splitTags(), its attributes read one by one: a
+     * title that says "target=" or "rel=" is a title, and is not touched.
+     *
+     * @param string $tag
+     * @param string $site This site's host, from bareHost().
+     * @return string
+     */
+    private static function openInNewTab($tag, $site)
+    {
+        preg_match_all('#' . self::ATTRIBUTE . '#', $tag, $found, PREG_SET_ORDER);
+
+        $attributes = [];
+
+        // The first of a name is the one a browser goes by.
+        foreach ($found as $at => $match) {
+            $value = $match[3] ?? '';
+
+            if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+                $value = (string)substr($value, 1, -1);
             }
 
-            $url = trim(html_entity_decode(isset($href[2]) ? $href[2] : $href[1], ENT_QUOTES));
+            $attributes += [strtolower($match[2]) => ['at' => $at, 'space' => $match[1], 'value' => $value]];
+        }
 
-            if (!preg_match('#^(?:https?:)?//([^/?\#:]+)#i', $url, $host) || self::bareHost($host[1]) === $site) {
-                return $match[0];
+        $url = trim(html_entity_decode($attributes['href']['value'] ?? '', ENT_QUOTES));
+
+        if (!preg_match('#^(?:https?:)?//([^/?\#:]+)#i', $url, $host) || self::bareHost($host[1]) === $site) {
+            return $tag;
+        }
+
+        $rel = preg_split('/\s+/', $attributes['rel']['value'] ?? '', -1, PREG_SPLIT_NO_EMPTY);
+
+        if (!in_array('noopener', array_map('strtolower', $rel), true)) {
+            $rel[] = 'noopener';
+        }
+
+        $written = array_column($found, 0);
+
+        foreach (['target' => '_blank', 'rel' => implode(' ', $rel)] as $name => $value) {
+            $at = $attributes[$name]['at'] ?? count($written);
+
+            // Escaped for the quotes it is written in, whichever it had.
+            $written[$at] = ($attributes[$name]['space'] ?? ' ') . $name . '="' . str_replace('"', '&quot;', $value) . '"';
+        }
+
+        return substr($tag, 0, 2) . implode('', $written) . '>';
+    }
+
+    /**
+     * What HTML counts as space inside a tag. Not \s, which has more in it.
+     */
+    const SPACE = '[ \t\n\f\r]';
+
+    /**
+     * One attribute: the space before it (group 1), its name (2) and its
+     * value, quotes included (3).
+     */
+    const ATTRIBUTE = '(' . self::SPACE . '+)([^ \t\n\f\r"\'<>/=]+)(?:' . self::SPACE . '*=' . self::SPACE . '*("[^"]*"|\'[^\']*\'|[^ \t\n\f\r"\'=<>`]+))?';
+
+    /**
+     * A whole tag, or a comment, written so there is only one way to read it.
+     * Not an element whose insides a browser does not read as HTML.
+     */
+    const TAG = '#\G<(?:'
+        . '/[a-z][a-z0-9:-]*' . self::SPACE . '*'
+        . '|(?!(?:script|style|textarea|title|xmp|iframe|noembed|noframes|noscript|plaintext|svg|math)\b)[a-z][a-z0-9:-]*(?:' . self::ATTRIBUTE . ')*+' . self::SPACE . '*/?'
+        . '|!--(?:[^<>-]|-(?!-))*+--'
+        . ')>#i';
+
+    /**
+     * Comment HTML as text and tags in turn: text, tag, text, tag, text.
+     *
+     * Everything that changes a comment at display goes through this,
+     * because that is after WordPress's filter, which made the comment safe.
+     * A title or a cite is the commenter's to fill in, and it can hold what
+     * looks like a tag, an attribute, a line of code or a mention. Anything
+     * written into one can end it early, and the rest of the words become
+     * attributes of the tag - a script, run by whoever opens the comment,
+     * the moderator first. So: write in the text, or rebuild a tag from its
+     * attributes, and never search the HTML as one string.
+     *
+     * @param string $html
+     * @return string[]|null Null when some of it is not plainly text or a
+     *                       tag. Leave such a comment as it is.
+     */
+    public static function splitTags($html)
+    {
+        $html = (string)$html;
+        $parts = [];
+        $from = 0;
+
+        // Any other "<" is text to a browser too.
+        while (($found = preg_match('#<[a-z/!?]#i', $html, $open, PREG_OFFSET_CAPTURE, $from)) === 1) {
+            $at = $open[0][1];
+
+            if (preg_match(self::TAG, $html, $tag, 0, $at) !== 1) {
+                return null;
             }
 
-            $target = '/(\s)target\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i';
-            $attrs = preg_match($target, $attrs)
-                ? preg_replace($target, '$1target="_blank"', $attrs, 1)
-                : $attrs . ' target="_blank"';
+            $parts[] = substr($html, $from, $at - $from);
+            $parts[] = $tag[0];
+            $from = $at + strlen($tag[0]);
+        }
 
-            if (preg_match('/(\s)rel\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $rel)) {
-                $tokens = preg_split('/\s+/', trim(isset($rel[3]) ? $rel[3] : $rel[2]), -1, PREG_SPLIT_NO_EMPTY);
+        if ($found === false) {
+            return null;
+        }
 
-                if (!in_array('noopener', array_map('strtolower', $tokens), true)) {
-                    $tokens[] = 'noopener';
+        $parts[] = (string)substr($html, $from);
+
+        return $parts;
+    }
+
+    /**
+     * The same HTML with every tag on one line and nothing in its values
+     * that looks like a tag, so reading it line by line, or looking for
+     * <pre>, never lands inside one. A browser reads the values the same.
+     *
+     * @param string $html
+     * @return string|null Null when splitTags() cannot read it.
+     */
+    private static function tagsOnOneLine($html)
+    {
+        $parts = self::splitTags($html);
+
+        if ($parts === null) {
+            return null;
+        }
+
+        foreach ($parts as $index => $part) {
+            if ($index % 2 && strpbrk(substr($part, 1, -1), "<>\r\n") !== false) {
+                if ($part[1] !== '!') {
+                    $part = preg_replace_callback('/"[^"]*"|\'[^\']*\'/', function ($value) {
+                        return strtr($value[0], ['<' => '&lt;', '>' => '&gt;', "\r" => '&#13;', "\n" => '&#10;']);
+                    }, $part);
                 }
 
-                $attrs = str_replace($rel[0], $rel[1] . 'rel="' . implode(' ', $tokens) . '"', $attrs);
-            } else {
-                $attrs .= ' rel="noopener"';
+                $parts[$index] = strtr($part, "\r\n", '  ');
             }
+        }
 
-            return $match[1] . $attrs . '>';
-        }, $html);
+        return implode('', $parts);
     }
 
     /**

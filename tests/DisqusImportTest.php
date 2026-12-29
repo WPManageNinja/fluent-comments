@@ -529,6 +529,12 @@ check('a code an old copy carries is shown as the name',
     $show('Thanks @Lena_Park:disqus, and @jmorel:disqus too.') === 'Thanks @Lena Park, and @Julien too.');
 check('one the export never named is shown as the username', $show('Ask @gone_user:disqus.') === 'Ask @gone_user.');
 check('a name is shown as text, never as markup', $show('Hi @odd:disqus') === 'Hi @&lt;b&gt;Odd&lt;/b&gt;');
+
+// A name is whatever somebody called themselves on Disqus, quotes included.
+$quoted = ['quote' => 'x" onmouseover=alert(1) y="'];
+$inTitle = '<a href="/x" title="@quote:disqus">x</a>';
+check('a code inside a title is left alone: a quote in the name would end it', DisqusImport::mentionNames($inTitle, $quoted) === $inTitle);
+check('the same name in the text is shown', DisqusImport::mentionNames('Hi @quote:disqus', $quoted) === 'Hi @' . $quoted['quote']);
 check('a comment with no code is left exactly as it is', $show('Mail me@example.test, see you.') === 'Mail me@example.test, see you.');
 
 $again = DisqusImport::import($comments, $posts, 'bbbbbbbbbbbb', 1, ['lena_park']);

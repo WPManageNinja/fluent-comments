@@ -268,6 +268,46 @@ $own = '<a href="https://site.test/some-post/">post</a> <a href="https://www.sit
 check('links to this site, its pages, a comment, or an email stay in the same tab', links($own) === $own);
 check('a comment with no links is left alone', links('<p>No links.</p>') === '<p>No links.</p>');
 
+echo "\nNothing is ever written inside an attribute a commenter filled in\n";
+
+// A stored script: a title is the commenter's to fill in, and quotes written
+// into the middle of one end it, so what follows becomes attributes of the
+// link - an onmouseover that runs for whoever moderates the comment.
+check(
+    'a target= inside a title is words, not a target',
+    links('<a href="https://e.test" title=" target=x onmouseover=alert(1) ">x</a>') === '<a href="https://e.test" title=" target=x onmouseover=alert(1) " target="_blank" rel="noopener">x</a>'
+);
+check(
+    'nor is a rel= inside one a rel',
+    links('<a href="https://e.test" title=" rel=\'x\' onmouseover=alert(1) ">x</a>') === '<a href="https://e.test" title=" rel=\'x\' onmouseover=alert(1) " target="_blank" rel="noopener">x</a>'
+);
+check(
+    'an href= inside a title does not decide where the link goes',
+    links('<a title=" href=\'https://e.test\' " href="/about">x</a>') === '<a title=" href=\'https://e.test\' " href="/about">x</a>'
+);
+check(
+    'a > inside a title does not end the tag',
+    links('<a href="https://e.test" title="a > b onmouseover=alert(1) ">x</a>') === '<a href="https://e.test" title="a > b onmouseover=alert(1) " target="_blank" rel="noopener">x</a>'
+);
+check(
+    'a double quote in a single-quoted rel cannot end the one written back',
+    links("<a href=\"https://e.test\" rel='a\" onmouseover=alert(1) b'>x</a>") === '<a href="https://e.test" rel="a&quot; onmouseover=alert(1) b noopener" target="_blank">x</a>'
+);
+
+$inTitle = '<abbr title="see <a href=\'https://e.test\'> onmouseover=alert(1) ">x</abbr>';
+check('a link written inside a title is not a link', links($inTitle) === $inTitle);
+
+$broken = '<abbr title="a <a href=\'https://e.test\'>x</a>';
+check('markup no browser reads the way it looks is left exactly as it is', links($broken) === $broken);
+
+$run = "f(){\n    a();\n    b();\n}\nhttp://e.test/onmouseover=alert(1)//";
+$shown = repair('<a href="/x" title="' . $run . '">x</a>');
+check('indented lines inside a title do not become a code block', strpos($shown, '<pre>') === false);
+check('and the title still says the same', html_entity_decode($shown, ENT_QUOTES) === '<a href="/x" title="' . $run . '">x</a>');
+
+$both = repair("<a href=\"/x\" title=\"" . $run . "\">x</a>\nclass A {\n    public \$a = 1;\n    public \$b = 2;\n}");
+check('code beside such a link is still repaired', strpos($both, "x</a>\n<pre><code>class A {\n    public \$a = 1;\n    public \$b = 2;\n}</code></pre>") !== false && substr_count($both, '<pre>') === 1);
+
 echo "\n<pre> is allowed into a comment, and only into a comment\n";
 
 $commentTags = CommentFormatting::allowCodeBlocks(['code' => [], 'b' => []], 'pre_comment_content');

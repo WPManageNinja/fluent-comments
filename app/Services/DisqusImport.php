@@ -476,13 +476,28 @@ class DisqusImport
      */
     public static function mentionNames($html, array $names)
     {
-        $lower = array_change_key_case($names, CASE_LOWER);
+        $parts = CommentFormatting::splitTags($html);
 
-        // Not inside code: there it is what somebody typed, to be copied.
-        $parts = preg_split('#(<pre\b.*?</pre>|<code\b.*?</code>)#is', (string)$html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === null) {
+            return (string)$html;
+        }
+
+        $lower = array_change_key_case($names, CASE_LOWER);
+        $inCode = 0;
 
         foreach ($parts as $index => $part) {
+            // In the text only: a name is whatever somebody called
+            // themselves, and a quote in one would end a title. And not
+            // inside code: there it is what somebody typed, to be copied.
             if ($index % 2) {
+                if (preg_match('#^<(/?)(?:pre|code)\b#i', $part, $tag)) {
+                    $inCode = max(0, $inCode + ($tag[1] === '' ? 1 : -1));
+                }
+
+                continue;
+            }
+
+            if ($inCode) {
                 continue;
             }
 

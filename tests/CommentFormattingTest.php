@@ -300,6 +300,9 @@ foreach (['https://example.com/', 'https://site.test/'] as $href) {
     check('nor when real code follows it', repair($tag . "x</a>\n    \$a = 1;\n    \$b = 2;") === $tag . "x</a>\n<pre><code>\$a = 1;\n\$b = 2;</code></pre>");
 }
 
+$written = "<pre\n><code>\n    foo();\n    bar();\n</code></pre>";
+check('a code block whose tag runs over two lines is still a code block', repair($written) === $written);
+
 $long = '<a href="https://example.com/" title="' . str_repeat("a b='c' target=d\n    e();", 2500) . '">x</a>';
 check('a very long title is left alone too', repair($long) === $long);
 

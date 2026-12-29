@@ -213,7 +213,7 @@ class CommentFormatting
     /**
      * A whole tag. A ">" inside a quoted attribute does not end it.
      */
-    const TAG = '#<[a-z/!](?:[^>"\']++|"[^"]*"|\'[^\']*\')*+>#i';
+    const TAG = '<[a-z/!](?:[^>"\']++|"[^"]*"|\'[^\']*\')*+>';
 
     /**
      * Code that lost its code block, shown as code again.
@@ -242,30 +242,29 @@ class CommentFormatting
             return $html;
         }
 
-        // An attribute can run over several lines, and those are not lines
-        // of the comment. Such a tag is set aside whole.
         $tags = [];
-        $whole = $html;
-
-        $html = preg_replace_callback(self::TAG, function ($match) use (&$tags) {
-            if (strpos($match[0], "\n") === false) {
-                return $match[0];
-            }
-
-            $tags[] = $match[0];
-
-            return "\x00" . (count($tags) - 1) . "\x00";
-        }, str_replace("\x00", '', $html));
-
-        if ($html === null) {
-            return $whole;
-        }
 
         // Code that is already a code block is left exactly as it is.
-        $parts = preg_split('#(<pre\b[^>]*>.*?</pre>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('#(<pre\b[^>]*>.*?</pre>)#is', str_replace("\x00", '', $html), -1, PREG_SPLIT_DELIM_CAPTURE);
 
         foreach ($parts as $index => $part) {
             if ($index % 2) {
+                continue;
+            }
+
+            // An attribute can run over several lines, and those are not
+            // lines of the comment. Such a tag is set aside whole.
+            $part = preg_replace_callback('#' . self::TAG . '#i', function ($match) use (&$tags) {
+                if (strpos($match[0], "\n") === false) {
+                    return $match[0];
+                }
+
+                $tags[] = $match[0];
+
+                return "\x00" . (count($tags) - 1) . "\x00";
+            }, $part);
+
+            if ($part === null) {
                 continue;
             }
 

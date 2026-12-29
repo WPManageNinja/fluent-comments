@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FluentComments 2.1.1\n"
+"Project-Id-Version: FluentComments 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fluent-comments\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-01T05:41:06+00:00\n"
+"POT-Creation-Date: 2026-12-29T20:28:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-comments\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: fluent-comments.php
 #: app/Hooks/Handlers/AdminSettingsHandler.php:27
 #: app/Hooks/Handlers/AdminSettingsHandler.php:28
-#: app/Hooks/Handlers/AdminSettingsHandler.php:213
+#: app/Hooks/Handlers/AdminSettingsHandler.php:218
 msgid "FluentComments"
 msgstr ""
 
@@ -46,16 +46,12 @@ msgstr ""
 msgid "Settings cannot be empty."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminSettingsHandler.php:149
+#: app/Hooks/Handlers/AdminSettingsHandler.php:153
 msgid "Settings saved successfully."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminSettingsHandler.php:214
+#: app/Hooks/Handlers/AdminSettingsHandler.php:219
 msgid "Thanks for installing! Nothing has been set up yet, so the defaults are running: FluentComments handles comments on posts, and comments posted through any other form are rejected as spam."
-msgstr ""
-
-#: app/Hooks/Handlers/AdminSettingsHandler.php:218
-msgid "You are on a block theme, so FluentComments does not place itself on your templates. Until you add the FluentComments block in the Site Editor or the [fluent_comments] shortcode, posts cannot take comments at all. The settings screen checks your templates and tells you where it is missing."
 msgstr ""
 
 #: app/Hooks/Handlers/AdminSettingsHandler.php:223
@@ -66,29 +62,33 @@ msgstr ""
 msgid "FluentComments will appear here on the frontend."
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:148
+#: app/Hooks/Handlers/CommentsHandler.php:61
+msgid "Initials (FluentComments)"
+msgstr ""
+
+#: app/Hooks/Handlers/CommentsHandler.php:406
 msgid "Direct comments are disabled. Please go back and use the comment form on the post."
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:149
+#: app/Hooks/Handlers/CommentsHandler.php:407
 msgid "Comment Submission Failure"
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:165
-#: app/Hooks/Handlers/CommentsHandler.php:249
+#: app/Hooks/Handlers/CommentsHandler.php:423
+#: app/Hooks/Handlers/CommentsHandler.php:511
 msgid "Invalid request method."
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:195
+#: app/Hooks/Handlers/CommentsHandler.php:453
 msgid "Your comment has been added."
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:196
-#: app/Services/Frontend.php:479
+#: app/Hooks/Handlers/CommentsHandler.php:454
+#: app/Services/Frontend.php:801
 msgid "Your comment is awaiting moderation."
 msgstr ""
 
-#: app/Hooks/Handlers/CommentsHandler.php:257
+#: app/Hooks/Handlers/CommentsHandler.php:519
 msgid "Invalid post id."
 msgstr ""
 
@@ -132,46 +132,96 @@ msgstr ""
 msgid "Unknown email."
 msgstr ""
 
+#: app/Hooks/Handlers/ImportHandler.php:126
+msgid "This import has no id. Reload the page and try again."
+msgstr ""
+
+#. translators: %s: number of comments
+#: app/Hooks/Handlers/ImportHandler.php:156
+#, php-format
+msgid "%s imported comment removed."
+msgid_plural "%s imported comments removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of comments
+#: app/Hooks/Handlers/ImportHandler.php:160
+#, php-format
+msgid "%s comment no longer linked to an account."
+msgid_plural "%s comments no longer linked to an account."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Hooks/Handlers/ImportHandler.php:179
+msgid "The comments did not arrive. Try again."
+msgstr ""
+
+#: app/Services/CommentLinker.php:175
+msgid "That account does not exist."
+msgstr ""
+
+#: app/Services/CommentLinker.php:201
+msgid "No comments without an account match these addresses."
+msgstr ""
+
+#: app/Services/CommentLinker.php:272
+msgid "That link has already been undone."
+msgstr ""
+
 #. translators: %s: human readable time difference, e.g. "3 days".
-#: app/Services/CommentsRepository.php:139
+#: app/Services/CommentsRepository.php:571
 #, php-format
 msgid "%s ago"
+msgstr ""
+
+#. translators: 1: a date, 2: a time, each in the site's own format.
+#: app/Services/CommentsRepository.php:582
+#, php-format
+msgid "%1$s at %2$s"
 msgstr ""
 
 #: app/Services/CommentSubmission.php:116
 msgid "Sorry, this post does not allow new comments."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:394
-#: app/Services/Frontend.php:483
+#: app/Services/CommentSubmission.php:400
+#: app/Services/Frontend.php:811
 msgid "Please enter your name and email address."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:402
-#: app/Services/Frontend.php:484
+#: app/Services/CommentSubmission.php:408
+#: app/Services/Frontend.php:812
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:415
-#: app/Services/CommentSubmission.php:427
+#: app/Services/CommentSubmission.php:420
+msgid "This email belongs to an account. Log in to comment with it."
+msgstr ""
+
+#: app/Services/CommentSubmission.php:433
+#: app/Services/CommentSubmission.php:445
 msgid "Invalid post."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:435
+#: app/Services/CommentSubmission.php:453
 msgid "This post is password protected."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:464
+#: app/Services/CommentSubmission.php:482
 msgid "The comment you are replying to could not be found."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:472
+#: app/Services/CommentSubmission.php:490
 msgid "Replies to this comment are not allowed."
 msgstr ""
 
-#: app/Services/CommentSubmission.php:551
+#: app/Services/CommentSubmission.php:569
 #: app/Services/SpamGuard.php:314
 msgid "Your comment could not be posted."
+msgstr ""
+
+#: app/Services/DisqusImport.php:752
+msgid "That import is not in the list any more."
 msgstr ""
 
 #: app/Services/EmailService.php:65
@@ -224,6 +274,7 @@ msgstr ""
 
 #: app/Services/EmailService.php:465
 #: app/Services/EmailService.php:502
+#: app/Services/TransStrings.php:78
 msgid "Comment"
 msgstr ""
 
@@ -461,82 +512,154 @@ msgid "See everything waiting: %s"
 msgstr ""
 
 #. translators: %1$s: opening link tag, %2$s: closing link tag.
-#: app/Services/Frontend.php:360
+#: app/Services/Frontend.php:669
 #, php-format
 msgid "You must be %1$slogged in%2$s to post a comment."
 msgstr ""
 
-#: app/Services/Frontend.php:468
+#. translators: {count} is the number of comments on the post, replies included.
+#: app/Services/Frontend.php:780
+#: app/Services/Frontend.php:782
 #: dist/block/editor.jsx.js:1
-msgid "Latest comments ({count})"
-msgstr ""
+msgid "{count} Comment"
+msgid_plural "{count} Comments"
+msgstr[0] ""
+msgstr[1] ""
 
-#: app/Services/Frontend.php:469
+#: app/Services/Frontend.php:783
 #: dist/block/editor.jsx.js:1
 msgid "Add your first comment to this post"
 msgstr ""
 
-#: app/Services/Frontend.php:470
+#: app/Services/Frontend.php:784
 msgid "Loading…"
 msgstr ""
 
-#: app/Services/Frontend.php:471
+#: app/Services/Frontend.php:785
+msgid "Loading comments…"
+msgstr ""
+
+#: app/Services/Frontend.php:786
 #: dist/block/editor.jsx.js:1
 msgid "Write your comment here…"
 msgstr ""
 
-#: app/Services/Frontend.php:472
+#: app/Services/Frontend.php:787
 msgid "Your Name"
 msgstr ""
 
-#: app/Services/Frontend.php:473
+#: app/Services/Frontend.php:788
 msgid "Your Email Address"
 msgstr ""
 
-#: app/Services/Frontend.php:474
+#: app/Services/Frontend.php:789
 #: dist/block/editor.jsx.js:1
 msgid "Submit Comment"
 msgstr ""
 
-#: app/Services/Frontend.php:475
+#: app/Services/Frontend.php:790
 msgid "Submitting"
 msgstr ""
 
-#: app/Services/Frontend.php:476
+#: app/Services/Frontend.php:791
 #: dist/block/editor.jsx.js:1
 msgid "Reply"
 msgstr ""
 
-#: app/Services/Frontend.php:477
+#: app/Services/Frontend.php:794
+msgid "In reply to"
+msgstr ""
+
+#: app/Services/Frontend.php:796
+msgid "Author"
+msgstr ""
+
+#: app/Services/Frontend.php:797
 msgid "Load more comments"
 msgstr ""
 
-#: app/Services/Frontend.php:478
+#: app/Services/Frontend.php:799
+msgid "Try again"
+msgstr ""
+
+#: app/Services/Frontend.php:800
 msgid "Comments are closed."
 msgstr ""
 
-#: app/Services/Frontend.php:480
+#: app/Services/Frontend.php:804
+msgid "This comment isn't shown."
+msgstr ""
+
+#: app/Services/Frontend.php:805
+msgid "Sort comments"
+msgstr ""
+
+#: app/Services/Frontend.php:806
+msgid "Newest"
+msgstr ""
+
+#: app/Services/Frontend.php:807
+msgid "Oldest"
+msgstr ""
+
+#: app/Services/Frontend.php:808
 msgid "Please write your comment first."
 msgstr ""
 
-#: app/Services/Frontend.php:485
-#: app/Services/TransStrings.php:130
+#: app/Services/Frontend.php:813
+#: app/Services/TransStrings.php:186
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: app/Services/Frontend.php:486
+#: app/Services/Frontend.php:814
 msgid "Leave this field empty"
 msgstr ""
 
-#: app/Services/Frontend.php:487
+#: app/Services/Frontend.php:815
 msgid "You must be logged in to post a comment."
 msgstr ""
 
-#: app/Services/Helper.php:225
+#: app/Services/Frontend.php:818
+msgid "Formatting"
+msgstr ""
+
+#: app/Services/Frontend.php:819
+msgid "Bold"
+msgstr ""
+
+#: app/Services/Frontend.php:820
+msgid "Italic"
+msgstr ""
+
+#: app/Services/Frontend.php:821
+msgid "Link"
+msgstr ""
+
+#: app/Services/Frontend.php:822
+msgid "Inline code"
+msgstr ""
+
+#: app/Services/Frontend.php:823
+msgid "Code block"
+msgstr ""
+
+#: app/Services/Frontend.php:824
+msgid "Quote"
+msgstr ""
+
+#: app/Services/Frontend.php:826
+msgid "Show more"
+msgstr ""
+
+#: app/Services/Frontend.php:827
+msgid "Show less"
+msgstr ""
+
+#: app/Services/Helper.php:263
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: app/Services/Helper.php:231
+#: app/Services/Helper.php:269
 msgid "Invalid nonce."
 msgstr ""
 
@@ -553,606 +676,896 @@ msgstr ""
 msgid "Your comment could not be verified. Please reload the page and try again."
 msgstr ""
 
-#. translators: 1: the "Core" chip, 2: a link reading "Settings > Discussion"
+#: app/Services/TransStrings.php:19
+#, php-format
+msgid "%1$s comments, %2$s to %3$s. Left out: %4$s deleted and %5$s marked as spam on Disqus."
+msgstr ""
+
 #: app/Services/TransStrings.php:20
+#, php-format
+msgid "%1$s of %2$s comments"
+msgstr ""
+
+#. translators: 1: the "Core" chip, 2: a link reading "Settings > Discussion"
+#: app/Services/TransStrings.php:22
 #, php-format
 msgid "%1$s settings are WordPress options. WordPress enforces them on every comment, and changing them here is the same as changing them under %2$s."
 msgstr ""
 
-#: app/Services/TransStrings.php:21
-msgid "+ Placeholder"
-msgstr ""
-
-#. translators: %s is a comma separated list of post type names
 #: app/Services/TransStrings.php:23
 #, php-format
-msgid "<strong>%s</strong> has neither the FluentComments block nor the shortcode in the template. With this on, those posts cannot take comments at all."
+msgid "%s already here mention someone as a Disqus code, like @name:disqus. They will show the names instead."
 msgstr ""
 
-#. translators: %s is a comma separated list of post type names
+#: app/Services/TransStrings.php:24
+#, php-format
+msgid "%s already here mentions someone as a Disqus code, like @name:disqus. It will show their name instead."
+msgstr ""
+
 #: app/Services/TransStrings.php:25
 #, php-format
-msgid "<strong>%s</strong> have neither the FluentComments block nor the shortcode in the template. With this on, those posts cannot take comments at all."
+msgid "%s already here will show a name instead of a Disqus code."
 msgstr ""
 
 #: app/Services/TransStrings.php:26
-msgid "A helpdesk that lives in your own admin."
+#, php-format
+msgid "%s already here will show names instead of Disqus codes."
 msgstr ""
 
 #: app/Services/TransStrings.php:27
-msgid "A review on wordpress.org is the single most useful thing you can do for a free plugin. It takes a minute and it is what decides whether the next person finds it."
+#, php-format
+msgid "%s comment"
 msgstr ""
 
 #: app/Services/TransStrings.php:28
-msgid "About"
+#, php-format
+msgid "%s comment added"
 msgstr ""
 
 #: app/Services/TransStrings.php:29
-msgid "About FluentComments"
+#, php-format
+msgid "%s comment imported."
 msgstr ""
 
 #: app/Services/TransStrings.php:30
+#, php-format
+msgid "%s comment to add"
+msgstr ""
+
+#: app/Services/TransStrings.php:31
+#, php-format
+msgid "%s comment will be added with its original date."
+msgstr ""
+
+#: app/Services/TransStrings.php:32
+#, php-format
+msgid "%s comments"
+msgstr ""
+
+#: app/Services/TransStrings.php:33
+#, php-format
+msgid "%s comments added"
+msgstr ""
+
+#: app/Services/TransStrings.php:34
+#, php-format
+msgid "%s comments imported."
+msgstr ""
+
+#: app/Services/TransStrings.php:35
+#, php-format
+msgid "%s comments to add"
+msgstr ""
+
+#: app/Services/TransStrings.php:36
+#, php-format
+msgid "%s comments will be added with their original dates."
+msgstr ""
+
+#: app/Services/TransStrings.php:37
+#, php-format
+msgid "%s deleted on Disqus"
+msgstr ""
+
+#: app/Services/TransStrings.php:38
+#, php-format
+msgid "%s linked"
+msgstr ""
+
+#: app/Services/TransStrings.php:39
+#, php-format
+msgid "%s linked to your account."
+msgstr ""
+
+#: app/Services/TransStrings.php:40
+#, php-format
+msgid "%s marked as spam on Disqus"
+msgstr ""
+
+#: app/Services/TransStrings.php:41
+#, php-format
+msgid "%s now show names instead of Disqus codes."
+msgstr ""
+
+#: app/Services/TransStrings.php:42
+#, php-format
+msgid "%s now shows a name instead of a Disqus code."
+msgstr ""
+
+#: app/Services/TransStrings.php:43
+#, php-format
+msgid "%s of yours already here will be linked to your account."
+msgstr ""
+
+#: app/Services/TransStrings.php:44
+#, php-format
+msgid "%s of yours already here will be linked to your account. Only the account changes."
+msgstr ""
+
+#: app/Services/TransStrings.php:45
+#, php-format
+msgid "%s on pages that are not on this site"
+msgstr ""
+
+#: app/Services/TransStrings.php:46
+msgid "+ Placeholder"
+msgstr ""
+
+#: app/Services/TransStrings.php:47
+msgid "A comment longer than about twelve lines shows its first lines, with Show more to read the rest."
+msgstr ""
+
+#: app/Services/TransStrings.php:48
+msgid "A helpdesk that lives in your own admin."
+msgstr ""
+
+#: app/Services/TransStrings.php:49
+msgid "A review on wordpress.org is the single most useful thing you can do for a free plugin. It takes a minute and it is what decides whether the next person finds it."
+msgstr ""
+
+#: app/Services/TransStrings.php:50
+msgid "About"
+msgstr ""
+
+#: app/Services/TransStrings.php:51
+msgid "About FluentComments"
+msgstr ""
+
+#: app/Services/TransStrings.php:52
+msgid "About this many, 10 to 100. A batch ends where a conversation does, so it can run a little over."
+msgstr ""
+
+#: app/Services/TransStrings.php:53
+msgid "Addresses"
+msgstr ""
+
+#: app/Services/TransStrings.php:54
+#, php-format
+msgid "Already here: %s. They stay as they are."
+msgstr ""
+
+#: app/Services/TransStrings.php:55
+msgid "Anonymous"
+msgstr ""
+
+#: app/Services/TransStrings.php:56
 msgid "Anything in braces is filled in when the email is sent."
 msgstr ""
 
 #. translators: %s is the current appearance mode: Light, Dark or System
-#: app/Services/TransStrings.php:32
+#: app/Services/TransStrings.php:58
 #, php-format
 msgid "Appearance: %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:33
+#: app/Services/TransStrings.php:59
 msgid "Approve people who have been approved before"
 msgstr ""
 
-#: app/Services/TransStrings.php:34
+#: app/Services/TransStrings.php:60
 msgid "Back to emails"
 msgstr ""
 
-#: app/Services/TransStrings.php:35
+#: app/Services/TransStrings.php:61
 msgid "Back to the defaults"
 msgstr ""
 
-#. translators: 1: <strong>FluentComments</strong>, 2: <code>[fluent_comments]</code>, the shortcode
-#: app/Services/TransStrings.php:37
-#, php-format
-msgid "Block theme, so nothing is placed for you. These post types need the %1$s block or %2$s in the template they render through."
-msgstr ""
-
-#: app/Services/TransStrings.php:38
+#: app/Services/TransStrings.php:62
 msgid "Blocked and held words"
 msgstr ""
 
-#: app/Services/TransStrings.php:39
+#: app/Services/TransStrings.php:63
 msgid "Body"
 msgstr ""
 
-#: app/Services/TransStrings.php:40
-msgid "Checking…"
-msgstr ""
-
-#: app/Services/TransStrings.php:41
-msgid "Choose"
-msgstr ""
-
-#: app/Services/TransStrings.php:42
-msgid "Choose a logo"
-msgstr ""
-
-#: app/Services/TransStrings.php:43
-msgid "Clear"
-msgstr ""
-
-#: app/Services/TransStrings.php:44
-msgid "Close"
-msgstr ""
-
-#: app/Services/TransStrings.php:45
-msgid "Close comments on old posts"
-msgstr ""
-
-#: app/Services/TransStrings.php:46
-msgid "Colors"
-msgstr ""
-
-#: app/Services/TransStrings.php:47
-msgid "Comments that post without reloading the page, and a layered spam defense that holds what looks wrong instead of throwing it away. Built by the WPManageNinja team, the people behind FluentCRM, Fluent Forms and Fluent Support."
-msgstr ""
-
-#: app/Services/TransStrings.php:48
-msgid "Content"
-msgstr ""
-
-#: app/Services/TransStrings.php:49
-msgid "Core"
-msgstr ""
-
-#: app/Services/TransStrings.php:50
-msgid "Customized"
-msgstr ""
-
-#: app/Services/TransStrings.php:51
-msgid "Dark"
-msgstr ""
-
-#: app/Services/TransStrings.php:52
-msgid "Days before closing"
-msgstr ""
-
-#: app/Services/TransStrings.php:53
-msgid "Default"
-msgstr ""
-
-#: app/Services/TransStrings.php:54
-msgid "Documentation"
-msgstr ""
-
-#: app/Services/TransStrings.php:55
-msgid "Edit"
-msgstr ""
-
-#: app/Services/TransStrings.php:56
-msgid "Edit Email"
-msgstr ""
-
-#: app/Services/TransStrings.php:57
-msgid "Edit email"
-msgstr ""
-
-#: app/Services/TransStrings.php:58
-msgid "Email Template"
-msgstr ""
-
-#: app/Services/TransStrings.php:59
-msgid "Email marketing and contact management, self hosted."
-msgstr ""
-
-#: app/Services/TransStrings.php:60
-msgid "Email preview"
-msgstr ""
-
-#: app/Services/TransStrings.php:61
-msgid "Emails"
-msgstr ""
-
-#: app/Services/TransStrings.php:62
-msgid "Enjoying it?"
-msgstr ""
-
-#: app/Services/TransStrings.php:63
-msgid "Error"
-msgstr ""
-
 #: app/Services/TransStrings.php:64
-msgid "Every email FluentComments is responsible for: whether it is sent, and what it says."
+msgid "Bring your comments over from Disqus."
 msgstr ""
 
 #: app/Services/TransStrings.php:65
-msgid "FluentComments block found"
+msgid "By"
 msgstr ""
 
 #: app/Services/TransStrings.php:66
-msgid "FluentComments default"
+msgid "Cancel"
 msgstr ""
 
 #: app/Services/TransStrings.php:67
-msgid "FluentComments is free software under the GPL, version 2 or later."
+msgid "Check what would be added"
 msgstr ""
 
 #: app/Services/TransStrings.php:68
-msgid "Footer"
+msgid "Checking…"
 msgstr ""
 
 #: app/Services/TransStrings.php:69
-msgid "Footer text"
+msgid "Choose"
 msgstr ""
 
 #: app/Services/TransStrings.php:70
-msgid "Forms that stay fast on a page full of them."
+msgid "Choose a logo"
 msgstr ""
 
 #: app/Services/TransStrings.php:71
-msgid "Free plugins from the same team, all on wordpress.org."
+msgid "Choose another file"
 msgstr ""
 
 #: app/Services/TransStrings.php:72
-msgid "From email"
+msgid "Choose the export file"
 msgstr ""
 
 #: app/Services/TransStrings.php:73
-msgid "From name"
+msgid "Choose the export file Disqus emailed you; it ends in .xml.gz. It is read here in your browser and checked against the comments already on this site, so the ones Disqus copied into WordPress are not added twice. Nothing is added until you press Import, and nobody is emailed."
 msgstr ""
 
 #: app/Services/TransStrings.php:74
-msgid "Get support"
+msgid "Clear"
 msgstr ""
 
 #: app/Services/TransStrings.php:75
-msgid "Header"
+msgid "Close"
 msgstr ""
 
 #: app/Services/TransStrings.php:76
-msgid "Hold comments with this many links"
+msgid "Close comments on old posts"
 msgstr ""
 
 #: app/Services/TransStrings.php:77
-msgid "Hold every comment for review"
-msgstr ""
-
-#: app/Services/TransStrings.php:78
-msgid "Hold for review"
+msgid "Colors"
 msgstr ""
 
 #: app/Services/TransStrings.php:79
-msgid "Leave a review"
+msgid "Comments per batch"
 msgstr ""
 
 #: app/Services/TransStrings.php:80
-msgid "Leave both empty and WordPress decides, which is what an SMTP plugin expects. These apply to the WordPress notices too, once you have customized them."
+msgid "Comments that post without reloading the page, and a layered spam defense that holds what looks wrong instead of throwing it away. Built by the WPManageNinja team, the people behind FluentCRM, Fluent Forms and Fluent Support."
 msgstr ""
 
 #: app/Services/TransStrings.php:81
-msgid "Light"
+msgid "Content"
 msgstr ""
 
 #: app/Services/TransStrings.php:82
-msgid "Link count is the single best spam signal. Two is a sensible default."
+msgid "Core"
 msgstr ""
 
 #: app/Services/TransStrings.php:83
-msgid "Links and buttons"
+msgid "Customized"
 msgstr ""
 
 #: app/Services/TransStrings.php:84
-msgid "Logged in users only"
+msgid "Dark"
 msgstr ""
 
 #: app/Services/TransStrings.php:85
-msgid "Login security, two-factor and social login."
+msgid "Days before closing"
 msgstr ""
 
 #: app/Services/TransStrings.php:86
-msgid "Logo"
+msgid "Default"
 msgstr ""
 
 #: app/Services/TransStrings.php:87
-msgid "Make wp_mail() actually deliver."
+msgid "Delete them"
 msgstr ""
 
 #: app/Services/TransStrings.php:88
-msgid "Message background"
+msgid "Disqus files comments under the address of the page they were on. Tick the ones that are this site, old addresses included; leave out staging copies and other sites."
 msgstr ""
 
 #: app/Services/TransStrings.php:89
-msgid "Message text"
+msgid "Documentation"
 msgstr ""
 
 #: app/Services/TransStrings.php:90
-msgid "More from the Fluent family"
+msgid "Edit"
 msgstr ""
 
 #: app/Services/TransStrings.php:91
-msgid "Never reaches the queue. Keep this one narrow."
+msgid "Edit Email"
 msgstr ""
 
 #: app/Services/TransStrings.php:92
-msgid "No matching template"
+msgid "Edit email"
 msgstr ""
 
 #: app/Services/TransStrings.php:93
-msgid "No post types selected, so FluentComments is doing nothing right now."
+msgid "Email Template"
 msgstr ""
 
 #: app/Services/TransStrings.php:94
-msgid "Nobody is told when this happens."
+msgid "Email marketing and contact management, self hosted."
 msgstr ""
 
 #: app/Services/TransStrings.php:95
-msgid "Nothing appears until you approve it."
+msgid "Email preview"
 msgstr ""
 
 #: app/Services/TransStrings.php:96
-msgid "Nothing found yet"
+msgid "Emails"
 msgstr ""
 
 #: app/Services/TransStrings.php:97
-msgid "Off turns it off everywhere. This is the same switch the list shows."
+msgid "Enjoying it?"
 msgstr ""
 
 #: app/Services/TransStrings.php:98
+msgid "Error"
+msgstr ""
+
+#: app/Services/TransStrings.php:99
+msgid "Every email FluentComments is responsible for: whether it is sent, and what it says."
+msgstr ""
+
+#: app/Services/TransStrings.php:100
+msgid "FluentComments default"
+msgstr ""
+
+#: app/Services/TransStrings.php:101
+msgid "FluentComments is free software under the GPL, version 2 or later."
+msgstr ""
+
+#. translators: 1: <strong>FluentComments</strong>, 2: <code>[fluent_comments]</code>, the shortcode
+#: app/Services/TransStrings.php:103
+#, php-format
+msgid "FluentComments shows up wherever your theme's templates have the Comments block. These post types render through a template without one, so their posts show no comments. Add the Comments block, the %1$s block or %2$s to it."
+msgstr ""
+
+#: app/Services/TransStrings.php:104
+msgid "Fold long comments"
+msgstr ""
+
+#: app/Services/TransStrings.php:105
+msgid "Footer"
+msgstr ""
+
+#: app/Services/TransStrings.php:106
+msgid "Footer text"
+msgstr ""
+
+#: app/Services/TransStrings.php:107
+msgid "Forms that stay fast on a page full of them."
+msgstr ""
+
+#: app/Services/TransStrings.php:108
+msgid "Free plugins from the same team, all on wordpress.org."
+msgstr ""
+
+#: app/Services/TransStrings.php:109
+msgid "From email"
+msgstr ""
+
+#: app/Services/TransStrings.php:110
+msgid "From name"
+msgstr ""
+
+#: app/Services/TransStrings.php:111
+msgid "Get support"
+msgstr ""
+
+#: app/Services/TransStrings.php:112
+msgid "Header"
+msgstr ""
+
+#: app/Services/TransStrings.php:113
+msgid "Hold comments with this many links"
+msgstr ""
+
+#: app/Services/TransStrings.php:114
+msgid "Hold every comment for review"
+msgstr ""
+
+#: app/Services/TransStrings.php:115
+msgid "Hold for review"
+msgstr ""
+
+#: app/Services/TransStrings.php:116
+msgid "How comments load"
+msgstr ""
+
+#: app/Services/TransStrings.php:117
+msgid "Import"
+msgstr ""
+
+#: app/Services/TransStrings.php:118
+#, php-format
+msgid "Import %s comment"
+msgstr ""
+
+#: app/Services/TransStrings.php:119
+#, php-format
+msgid "Import %s comments"
+msgstr ""
+
+#: app/Services/TransStrings.php:120
+msgid "Import from Disqus"
+msgstr ""
+
+#: app/Services/TransStrings.php:121
+msgid "Import these comments?"
+msgstr ""
+
+#: app/Services/TransStrings.php:122
+msgid "Imported before"
+msgstr ""
+
+#: app/Services/TransStrings.php:123
+msgid "Leave a review"
+msgstr ""
+
+#: app/Services/TransStrings.php:124
+msgid "Leave both empty and WordPress decides, which is what an SMTP plugin expects. These apply to the WordPress notices too, once you have customized them."
+msgstr ""
+
+#: app/Services/TransStrings.php:125
+msgid "Light"
+msgstr ""
+
+#: app/Services/TransStrings.php:126
+msgid "Line comments up with the post text"
+msgstr ""
+
+#: app/Services/TransStrings.php:127
+msgid "Links and buttons"
+msgstr ""
+
+#: app/Services/TransStrings.php:128
+msgid "Load comments in batches"
+msgstr ""
+
+#: app/Services/TransStrings.php:129
+msgid "Logged in users only"
+msgstr ""
+
+#: app/Services/TransStrings.php:130
+msgid "Login security, two-factor and social login."
+msgstr ""
+
+#: app/Services/TransStrings.php:131
+msgid "Logo"
+msgstr ""
+
+#: app/Services/TransStrings.php:132
+msgid "Make wp_mail() actually deliver."
+msgstr ""
+
+#: app/Services/TransStrings.php:133
+msgid "Message background"
+msgstr ""
+
+#: app/Services/TransStrings.php:134
+msgid "Message text"
+msgstr ""
+
+#: app/Services/TransStrings.php:135
+msgid "More from the Fluent family"
+msgstr ""
+
+#: app/Services/TransStrings.php:136
+msgid "Never reaches the queue. Keep this one narrow."
+msgstr ""
+
+#: app/Services/TransStrings.php:137
+msgid "Newest first"
+msgstr ""
+
+#: app/Services/TransStrings.php:138
+msgid "No Comments block in the template"
+msgstr ""
+
+#: app/Services/TransStrings.php:139
+msgid "No matching template"
+msgstr ""
+
+#: app/Services/TransStrings.php:140
+msgid "No post types selected, so FluentComments is doing nothing right now."
+msgstr ""
+
+#: app/Services/TransStrings.php:141
+msgid "Nobody is told when this happens."
+msgstr ""
+
+#: app/Services/TransStrings.php:142
+msgid "None of these are mine"
+msgstr ""
+
+#: app/Services/TransStrings.php:143
+msgid "Nothing appears until you approve it."
+msgstr ""
+
+#: app/Services/TransStrings.php:144
+msgid "Nothing to add"
+msgstr ""
+
+#: app/Services/TransStrings.php:145
+msgid "Nothing to change."
+msgstr ""
+
+#: app/Services/TransStrings.php:146
+msgid "Off turns it off everywhere. This is the same switch the list shows."
+msgstr ""
+
+#: app/Services/TransStrings.php:147
+msgid "Off: comments are as wide as your theme makes them. On: they narrow to the column your post's text is in, on any screen."
+msgstr ""
+
+#: app/Services/TransStrings.php:148
+msgid "Off: comments load when a reader scrolls near them, so a reader who never does costs nothing. On: the first comments are part of the page, where search engines can read them."
+msgstr ""
+
+#: app/Services/TransStrings.php:149
+msgid "Oldest first"
+msgstr ""
+
+#: app/Services/TransStrings.php:150
+msgid "On: a batch at a time, replies counted, with Load more for the next. A conversation is never split between two. Off: every comment at once, up to 1,000."
+msgstr ""
+
+#: app/Services/TransStrings.php:151
 msgid "One per line"
 msgstr ""
 
 #. translators: 1: <code>press</code>, 2: <code>WordPress</code> - an example of a partial word match
-#: app/Services/TransStrings.php:100
+#: app/Services/TransStrings.php:153
 #, php-format
 msgid "One word, name, URL, or IP per line. Matched anywhere in the comment, its author, URL, email, or IP, and inside longer words too, so %1$s also catches %2$s."
 msgstr ""
 
-#: app/Services/TransStrings.php:101
+#: app/Services/TransStrings.php:154
 msgid "Only accept comments from FluentComments"
 msgstr ""
 
-#: app/Services/TransStrings.php:102
+#: app/Services/TransStrings.php:155
 msgid "Open in Site Editor"
 msgstr ""
 
-#: app/Services/TransStrings.php:103
+#: app/Services/TransStrings.php:156
 msgid "Optional"
 msgstr ""
 
-#: app/Services/TransStrings.php:104
+#: app/Services/TransStrings.php:157
 msgid "Page behind the email"
 msgstr ""
 
-#: app/Services/TransStrings.php:105
+#: app/Services/TransStrings.php:158
 msgid "Placement needed"
 msgstr ""
 
-#: app/Services/TransStrings.php:106
+#: app/Services/TransStrings.php:159
 msgid "Preview"
 msgstr ""
 
-#: app/Services/TransStrings.php:107
+#: app/Services/TransStrings.php:160
+msgid "Put comments in the page for search engines"
+msgstr ""
+
+#: app/Services/TransStrings.php:161
 msgid "Quoted comment background"
 msgstr ""
 
-#: app/Services/TransStrings.php:108
+#: app/Services/TransStrings.php:162
 msgid "Quoted comment text"
 msgstr ""
 
-#: app/Services/TransStrings.php:109
+#: app/Services/TransStrings.php:163
+msgid "Readers can switch between the two above the comments."
+msgstr ""
+
+#: app/Services/TransStrings.php:164
 msgid "Reads the template and everything it pulls in. A shortcode inside a single post's own content will not show up here."
 msgstr ""
 
-#: app/Services/TransStrings.php:110
+#: app/Services/TransStrings.php:165
 msgid "Recheck"
 msgstr ""
 
 #. translators: %s is <code>wp-comments-post.php</code>, the WordPress comment endpoint
-#: app/Services/TransStrings.php:112
+#: app/Services/TransStrings.php:167
 #, php-format
 msgid "Recommended. Anything posted to the default WordPress form is rejected on the post types above, which is what stops bots hitting %s. Users who can moderate comments are never blocked."
 msgstr ""
 
 #. translators: %s is a link reading "template design"
-#: app/Services/TransStrings.php:114
+#: app/Services/TransStrings.php:169
 #, php-format
 msgid "Rendered against the most recent comment on your site, through the %s every email shares."
 msgstr ""
 
-#: app/Services/TransStrings.php:115
+#: app/Services/TransStrings.php:170
 msgid "Reply nesting depth"
 msgstr ""
 
-#: app/Services/TransStrings.php:116
+#: app/Services/TransStrings.php:171
 msgid "Reply-To email"
 msgstr ""
 
-#: app/Services/TransStrings.php:117
+#: app/Services/TransStrings.php:172
 msgid "Reply-To name"
 msgstr ""
 
-#: app/Services/TransStrings.php:118
+#: app/Services/TransStrings.php:173
+#, php-format
+msgid "Reply: %s"
+msgstr ""
+
+#: app/Services/TransStrings.php:174
 msgid "Reset the subject and body to the default"
 msgstr ""
 
-#: app/Services/TransStrings.php:119
+#: app/Services/TransStrings.php:175
 msgid "Save changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:120
+#: app/Services/TransStrings.php:176
 msgid "Scheduling and appointments inside WordPress."
 msgstr ""
 
-#: app/Services/TransStrings.php:121
+#: app/Services/TransStrings.php:177
 msgid "Send it"
 msgstr ""
 
-#: app/Services/TransStrings.php:122
+#: app/Services/TransStrings.php:178
 msgid "Send straight to trash"
 msgstr ""
 
-#: app/Services/TransStrings.php:123
+#: app/Services/TransStrings.php:179
 msgid "Sender"
 msgstr ""
 
-#: app/Services/TransStrings.php:124
+#: app/Services/TransStrings.php:180
 msgid "Sent by FluentComments, only for comments on the post types it runs on."
 msgstr ""
 
-#: app/Services/TransStrings.php:125
+#: app/Services/TransStrings.php:181
 msgid "Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:126
+#: app/Services/TransStrings.php:182
 msgid "Settings › Discussion"
 msgstr ""
 
-#: app/Services/TransStrings.php:127
+#: app/Services/TransStrings.php:183
 msgid "Shown above the message. Left off if you leave this empty."
 msgstr ""
 
-#: app/Services/TransStrings.php:128
+#: app/Services/TransStrings.php:184
 msgid "Shown against a real comment from your site where there is one."
 msgstr ""
 
-#: app/Services/TransStrings.php:129
+#: app/Services/TransStrings.php:185
 msgid "Sits under the message. Leave it empty for your site name and address."
 msgstr ""
 
-#: app/Services/TransStrings.php:131
+#: app/Services/TransStrings.php:187
 msgid "Something wrong?"
 msgstr ""
 
-#: app/Services/TransStrings.php:132
+#: app/Services/TransStrings.php:188
 msgid "Source on GitHub"
 msgstr ""
 
-#: app/Services/TransStrings.php:133
-msgid "Still using the default Comments block"
+#: app/Services/TransStrings.php:189
+msgid "Start with"
 msgstr ""
 
-#: app/Services/TransStrings.php:134
+#: app/Services/TransStrings.php:190
 msgid "Subject"
 msgstr ""
 
-#: app/Services/TransStrings.php:135
+#: app/Services/TransStrings.php:191
 msgid "Subject line"
 msgstr ""
 
-#: app/Services/TransStrings.php:136
+#: app/Services/TransStrings.php:192
 msgid "Subject:"
 msgstr ""
 
-#: app/Services/TransStrings.php:137
+#: app/Services/TransStrings.php:193
 msgid "Support questions go to the wordpress.org forum. Bugs and pull requests go to GitHub, where they get read faster."
 msgstr ""
 
-#: app/Services/TransStrings.php:138
+#: app/Services/TransStrings.php:194
 msgid "System"
 msgstr ""
 
-#: app/Services/TransStrings.php:139
+#: app/Services/TransStrings.php:195
 msgid "Template"
 msgstr ""
 
-#: app/Services/TransStrings.php:140
+#: app/Services/TransStrings.php:196
 msgid "Template design"
 msgstr ""
 
-#: app/Services/TransStrings.php:141
+#: app/Services/TransStrings.php:197
+msgid "The comments this import added are deleted for good, and the ones it linked go back to no account."
+msgstr ""
+
+#: app/Services/TransStrings.php:198
 msgid "The frame every FluentComments email is rendered into, and the addresses they come from."
 msgstr ""
 
-#: app/Services/TransStrings.php:142
+#: app/Services/TransStrings.php:199
 msgid "The preview beside this repaints as you drag."
 msgstr ""
 
 #. translators: 1: the "Core" chip, 2: a link reading "Settings > Discussion"
-#: app/Services/TransStrings.php:144
+#: app/Services/TransStrings.php:201
 #, php-format
 msgid "The switches take effect as you set them, so there is nothing to save on this page. The two above marked %1$s are the same WordPress options as %2$s."
 msgstr ""
 
-#: app/Services/TransStrings.php:145
+#: app/Services/TransStrings.php:202
 msgid "The wording FluentComments ships with is sent."
 msgstr ""
 
-#: app/Services/TransStrings.php:146
+#: app/Services/TransStrings.php:203
 msgid "Their first comment waits, the rest go straight through."
 msgstr ""
 
-#: app/Services/TransStrings.php:147
+#: app/Services/TransStrings.php:204
+msgid "These pages are not on this site any more, so their comments have nowhere to go:"
+msgstr ""
+
+#: app/Services/TransStrings.php:205
 msgid "These post types use the FluentComments form instead of the WordPress one."
 msgstr ""
 
-#: app/Services/TransStrings.php:148
+#: app/Services/TransStrings.php:206
 msgid "This email"
 msgstr ""
 
-#: app/Services/TransStrings.php:149
+#: app/Services/TransStrings.php:207
 msgid "This one goes to several people at once, so there is no single recipient to greet."
 msgstr ""
 
-#: app/Services/TransStrings.php:150
+#: app/Services/TransStrings.php:208
 msgid "This preview could not be built."
 msgstr ""
 
-#: app/Services/TransStrings.php:151
+#: app/Services/TransStrings.php:209
 msgid "To the people who comment"
 msgstr ""
 
-#: app/Services/TransStrings.php:152
+#: app/Services/TransStrings.php:210
 msgid "To you"
 msgstr ""
 
-#: app/Services/TransStrings.php:153
+#: app/Services/TransStrings.php:211
+msgid "Typed web addresses count too. 1 holds every comment with a link; 2 is a sensible default."
+msgstr ""
+
+#: app/Services/TransStrings.php:212
+msgid "Undo"
+msgstr ""
+
+#: app/Services/TransStrings.php:213
+msgid "Undo deletes the comments that import added and puts the ones it linked back to no account. Nothing else that was here before it is touched."
+msgstr ""
+
+#: app/Services/TransStrings.php:214
+msgid "Undo this import?"
+msgstr ""
+
+#: app/Services/TransStrings.php:215
 msgid "Unsaved changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:154
+#: app/Services/TransStrings.php:216
 msgid "Use this image"
 msgstr ""
 
-#: app/Services/TransStrings.php:155
+#: app/Services/TransStrings.php:217
 msgid "Waits in the moderation queue for you."
 msgstr ""
 
-#: app/Services/TransStrings.php:156
+#: app/Services/TransStrings.php:218
 msgid "What gets sent"
 msgstr ""
 
-#: app/Services/TransStrings.php:157
+#: app/Services/TransStrings.php:219
 msgid "When to hold a comment"
 msgstr ""
 
-#: app/Services/TransStrings.php:158
+#: app/Services/TransStrings.php:220
 msgid "Where FluentComments runs"
 msgstr ""
 
-#: app/Services/TransStrings.php:159
+#: app/Services/TransStrings.php:221
 msgid "Where FluentComments runs, and the rules every comment is held to. Notification emails are on the Emails tab."
 msgstr ""
 
-#: app/Services/TransStrings.php:160
+#: app/Services/TransStrings.php:222
 msgid "Who can comment"
 msgstr ""
 
-#: app/Services/TransStrings.php:161
+#: app/Services/TransStrings.php:223
 msgid "WordPress applies these to every comment, ours included."
 msgstr ""
 
-#: app/Services/TransStrings.php:162
+#: app/Services/TransStrings.php:224
 msgid "WordPress builds this one itself, as plain text, and FluentComments leaves it alone. There is nothing here to preview."
 msgstr ""
 
-#: app/Services/TransStrings.php:163
+#: app/Services/TransStrings.php:225
 msgid "WordPress default"
 msgstr ""
 
-#: app/Services/TransStrings.php:164
+#: app/Services/TransStrings.php:226
 msgid "WordPress sends its own notice, untouched. Nothing here changes it."
 msgstr ""
 
-#: app/Services/TransStrings.php:165
+#: app/Services/TransStrings.php:227
 msgid "WordPress sends these two itself, and these are its own switches. Leave the wording alone and they go out exactly as they do today; write your own and FluentComments rewrites them on the way out, on its post types only."
 msgstr ""
 
-#: app/Services/TransStrings.php:166
+#: app/Services/TransStrings.php:228
 msgid "Wording"
 msgstr ""
 
-#: app/Services/TransStrings.php:167
+#: app/Services/TransStrings.php:229
 msgid "Write your own instead"
 msgstr ""
 
-#: app/Services/TransStrings.php:168
+#: app/Services/TransStrings.php:230
 msgid "Writing your own starts from a FluentComments version you can preview and edit."
 msgstr ""
 
-#: app/Services/TransStrings.php:169
+#: app/Services/TransStrings.php:231
 msgid "You are getting this because you commented on our site."
 msgstr ""
 
-#: app/Services/TransStrings.php:170
+#: app/Services/TransStrings.php:232
+msgid "You can undo it on this page."
+msgstr ""
+
+#: app/Services/TransStrings.php:233
+msgid "Your Disqus account"
+msgstr ""
+
+#: app/Services/TransStrings.php:234
+#, php-format
+msgid "Your comments are linked to your account here, %s, so they show your photo and the Author badge. A Disqus username is an account Disqus signed in, so nobody else's comments come with it."
+msgstr ""
+
+#: app/Services/TransStrings.php:235
 msgid "Your own"
 msgstr ""
 
-#: app/Services/TransStrings.php:171
+#: app/Services/TransStrings.php:236
 msgid "Your site"
 msgstr ""
 
-#: app/Services/TransStrings.php:172
+#: app/Services/TransStrings.php:237
 msgid "Your subject and body below are sent instead of the default."
 msgstr ""
 
-#: app/Services/TransStrings.php:173
-msgid "[fluent_comments] shortcode found"
+#: app/Services/TransStrings.php:238
+msgid "template design"
 msgstr ""
 
-#: app/Services/TransStrings.php:174
-msgid "template design"
+#: app/Services/TransStrings.php:239
+msgid "yours"
 msgstr ""
 
 #: dist/block/editor.jsx.js:1

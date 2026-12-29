@@ -529,6 +529,8 @@ check('a code an old copy carries is shown as the name',
     $show('Thanks @Lena_Park:disqus, and @jmorel:disqus too.') === 'Thanks @Lena Park, and @Julien too.');
 check('one the export never named is shown as the username', $show('Ask @gone_user:disqus.') === 'Ask @gone_user.');
 check('a name is shown as text, never as markup', $show('Hi @odd:disqus') === 'Hi @&lt;b&gt;Odd&lt;/b&gt;');
+check('nor as the end of an attribute',
+    DisqusImport::mentionNames('<a title="@odd:disqus">x</a>', ['odd' => 'Odd" b="c']) === '<a title="@Odd&quot; b=&quot;c">x</a>');
 check('a comment with no code is left exactly as it is', $show('Mail me@example.test, see you.') === 'Mail me@example.test, see you.');
 
 $again = DisqusImport::import($comments, $posts, 'bbbbbbbbbbbb', 1, ['lena_park']);

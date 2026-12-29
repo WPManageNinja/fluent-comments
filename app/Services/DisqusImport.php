@@ -489,7 +489,7 @@ class DisqusImport
             $parts[$index] = preg_replace_callback('#@([\w.-]+):disqus#i', function ($m) use ($lower) {
                 $name = isset($lower[strtolower($m[1])]) ? trim((string)$lower[strtolower($m[1])]) : '';
 
-                return '@' . ($name !== '' ? htmlspecialchars($name, ENT_NOQUOTES, 'UTF-8') : $m[1]);
+                return '@' . ($name !== '' ? htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : $m[1]);
             }, $part);
         }
 

@@ -28,6 +28,8 @@ pnpm test             # all of the above; fails on any PHP warning too
 
 Tests run standalone against a stubbed WordPress surface. No PHPUnit, no
 Composer autoloader; every PHP file is `require_once`d in `fluent-comments.php`.
+`stubs/html-api.php` is the exception: it loads WordPress's own HTML parser from the
+install the plugin sits in, or from `WP_CORE_DIR`.
 
 ## Rules That Have Already Cost A Bug
 

@@ -19,6 +19,14 @@ if (!function_exists('fluent_comments_delete_plugin_data')) {
         // back up with the previous owner's customised emails.
         delete_option('_fluent_comments_email_settings');
 
+        // The Disqus import's: the names its mentions are shown with, and the
+        // list of imports there is no screen left to undo from. The comments
+        // it added stay, with the marks that say which Disqus comment each
+        // one is, so importing again after a reinstall adds none twice.
+        delete_option('_fluent_comments_disqus_names');
+        delete_option('_fluent_comments_import_history');
+        delete_option('_fluent_comments_link_history');
+
         // Direct queries: there is no API for deleting a meta key or a set of
         // transients across every user, and this runs once on uninstall.
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

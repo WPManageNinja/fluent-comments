@@ -2,7 +2,7 @@
 Contributors: techjewel, wpmanageninja
 Tags: comments, ajax comments, spam protection, antispam, comment notification
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.2.0
 License: GPLv2 or later

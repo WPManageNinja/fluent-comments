@@ -847,7 +847,9 @@ class DisqusImport
         $html = preg_replace("#\n{3,}#", "\n\n", $html);
         $html = trim($html, "\n");
 
-        return preg_replace_callback("#\x00(\d+)\x00#", function ($m) use ($kept) {
+        // Single quotes: PHP before 8.2 refuses a pattern with the bytes
+        // themselves in it, and the comment would come back empty.
+        return preg_replace_callback('#\x00(\d+)\x00#', function ($m) use ($kept) {
             return $kept[(int)$m[1]];
         }, $html);
     }

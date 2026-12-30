@@ -153,6 +153,11 @@ on the [wordpress.org forum](https://wordpress.org/support/plugin/fluent-comment
 caching rules, the single submission path, and the handful of decisions that
 would otherwise get undone.
 
+## Security
+
+Found a vulnerability? Report it privately, not in a public issue. The
+[security policy](SECURITY.md) explains how.
+
 ## License
 
 GPLv2 or later.

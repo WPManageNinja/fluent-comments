@@ -78,7 +78,7 @@ readonly NOT_SHIPPED=(
     .claude .conductor .distignore .DS_Store .git .github .gitignore .gstack
     .idea .vscode
     builds node_modules resources svn tests
-    CLAUDE.md README.md i18n.node.js package.json pnpm-lock.yaml
+    CLAUDE.md README.md SECURITY.md i18n.node.js package.json pnpm-lock.yaml
     build.sh svelte.config.js vite.config.js
 )
 
